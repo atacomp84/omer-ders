@@ -208,14 +208,14 @@ const orgCiz = {
 // Yeni ders: [ad, klasör (yoksa ""), açıklama, renk, simge, kayıt anahtarı, kristal sayısı]
 const DERS = [
   ['Fen Bilimleri', 'fen/', 'Ömer ve Bilgi Kristalleri · 1. dönem 2. yazılı · 8 bölüm · 6 arcade oyun · 30 açık uçlu soru · ek karikatür', '#25d6e8', demlik(50, 44, .5, 20), 'omer-fen-kristal-v1', 8],
-  ['Matematik', 'matematik/', 'Ömer ve Sayı Şehri · 1. dönem 2. yazılı · 7 bölüm · 6 arcade oyun · 30 açık uçlu soru', '#ffb13d', pa('M50,14L86,80H14Z', '#fff') + ci(50, 58, 12, '#e4323c'), 'omer-mat-kristal-v1', 7],
+  ['Matematik', 'matematik/', 'Ömer ve Sayı Şehri · 1. dönem 2. yazılı · 7 bölüm · 6 arcade oyun · 30 açık uçlu soru · ek karikatür', '#ffb13d', pa('M50,14L86,80H14Z', '#fff') + ci(50, 58, 12, '#e4323c'), 'omer-mat-kristal-v1', 7],
   ['Türkçe', 'turkce/', 'Ömer ve Kelime Ormanı · 1. dönem 2. yazılı · 9 bölüm · 6 arcade oyun · 30 açık uçlu soru', '#ff8fd0', rc(22, 22, 56, 54, '#fff', 4) + cz('M32,38h36M32,50h36M32,62h22', INK, 4), 'omer-turkce-kristal-v1', 9],
   ['Sosyal Bilgiler', 'sosyal/', 'Ömer ve Pusula Yolu · 1. dönem 2. yazılı · 8 bölüm · 6 arcade oyun · 30 açık uçlu soru', '#9bf07a', dunya(50, 48, 34), 'omer-sosyal-kristal-v1', 8],
   ['İngilizce', 'ingilizce/', 'Ömer and the Word Islands · 1. dönem 2. yazılı · 10 bölüm · 6 arcade oyun · 30 açık uçlu soru', '#c9d2ff', rc(16, 24, 68, 44, '#fff', 14) + tx(50, 54, 'Hello!', 19), 'omer-ingilizce-kristal-v1', 10],
   ['Din Kültürü', 'din/', 'Ömer ve Işık Vadisi · 1. dönem 2. yazılı · 9 bölüm · 6 arcade oyun · 30 açık uçlu soru', '#ffe14a', kristal(50, 52, .8, '#fff'), 'omer-din-kristal-v1', 9],
 ];
 const kr = a => { try { return Object.keys(JSON.parse(localStorage.getItem(a)) || {}).filter(x => /^b\d+$/.test(x)).length; } catch (e) { return 0; } };
-document.getElementById('r').innerHTML = `<svg viewBox="0 0 560 250" aria-hidden="true">${kristal(70, 90, .8, '#25d6e8')}${kristal(490, 100, .7, '#7be04a')}${g(280, 150, .9, demlik(0, 0, 1.2, 14) + g(12, -70, 1, kisi('omer', { x: 0, y: 0, s: 1, l: 'open', r: 'up', yz: 'mutlu', otur: 1 }), 8))}</svg>`;
+document.getElementById('r').innerHTML = `<svg viewBox="0 -62 560 312" aria-hidden="true">${kristal(70, 90, .8, '#25d6e8')}${kristal(490, 100, .7, '#7be04a')}${g(280, 150, .9, demlik(0, 0, 1.2, 14) + g(12, -70, 1, kisi('omer', { x: 0, y: 0, s: 1, l: 'open', r: 'up', yz: 'mutlu', otur: 1 }), 8))}</svg>`;
 document.getElementById('d').innerHTML = DERS.map(([a, u, t, r, s, an, top]) => { const ic = `<i style="--r:${r}"><svg viewBox="0 0 100 96">${s}</svg></i><h3>${a}</h3>${t ? `<p>${t}</p>` : ''}`;
   return u ? `<a class="k" href="${u}">${ic}<b>${kr(an) ? kr(an) + ' / ' + top + ' kristal' : 'Başla'}</b></a>` : `<div class="k">${ic}<b>Henüz eklenmedi</b></div>`; }).join('');
 }
