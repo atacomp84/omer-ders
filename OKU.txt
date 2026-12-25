@@ -1,0 +1,9 @@
+Ömer Ders Çalışma - Vercel'e yükleme
+
+1. Bu klasörde terminal açın:  npx vercel --prod
+2. İlk seferde Vercel hesabınızla giriş yapın, proje adına  omer-ders-calisma  yazın.
+3. Adres: https://omer-ders-calisma.vercel.app (ad boşsa)
+
+Yeni ders eklemek:
+- Dersin klasörünü oluşturun (ör. matematik/) ve içine index.html koyun.
+- Ana index.html içindeki DERS listesinde o dersin klasör alanını doldurun (ör. 'matematik/').
