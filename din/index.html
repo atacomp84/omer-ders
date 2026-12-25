@@ -689,7 +689,7 @@ function ozet() { renk('#0b7d78'); const mx = Math.max(...DERS.sr.map(x => +Stri
 const rekorYaz = () => $$('[data-rek]').forEach(b => { const p = (kayit.o || {})[b.dataset.rek]; b.textContent = p ? 'Rekorun: ' + p + ' puan' : 'Henüz oynamadın'; });
 function oyunBaslat(i) { const o = OYUNLAR[i]; $('#oyK').hidden = false; $('#oyA').textContent = o.ad; $$('[data-oyun]').forEach((a, j) => a.style.background = j === i ? 'var(--sari)' : '');
   o.baslat($('#oyG'), p => { kayit.o = kayit.o || {}; const en = p > (kayit.o[o.id] || 0); if (en) { kayit.o[o.id] = p; sakla(); } rekorYaz(); return en; }); $('#oyK').scrollIntoView({ block: 'start' }); }
-function oyunlar() { renk('#c2188f');
+function oyunlar() { if (window.ArcadeSayfa) return ArcadeSayfa({ renk, ana, kayit, sakla }); renk('#c2188f');
   ana.innerHTML = `<div class="ic"><header class="bb"><h2>Oyunlar</h2><p>${OYUNLAR.length === 5 ? 'Beş' : OYUNLAR.length} kısa oyun. Her biri birkaç dakika sürer. Yanlış yapınca açıklamayı oku, sonra rekorunu geçmeye çalış!</p></header><div class="harita" style="padding-bottom:6px">${OYUNLAR.map((o, i) => `<a href="#oyunlar" data-oyun="${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${o.ikon}</svg><h4>${o.ad}</h4><span>${o.bilgi}<br><b data-rek="${o.id}"></b></span></a>`).join('')}</div><section class="kutu" id="oyK" hidden><h3 id="oyA" style="margin-bottom:12px"></h3><div id="oyG"></div></section><div class="alt"><button data-git="kapak">Kapağa dön</button><button class="dev" data-git="prova">Büyük prova</button></div></div>`; rekorYaz(); }
 
 function ac() { const h = (location.hash || '#kapak').slice(1), m = h.match(/^bolum-(\d+)$/), ok = m && +m[1] >= 1 && +m[1] <= N; nav(ok || ['prova', 'ozet', 'otuz-soru', 'oyunlar'].includes(h) ? h : 'kapak'); ok ? bolum(+m[1]) : h === 'oyunlar' ? oyunlar() : h === 'otuz-soru' ? acik() : h === 'prova' ? prova() : h === 'ozet' ? ozet() : kapak(); scrollTo(0, 0); }
@@ -698,6 +698,312 @@ document.addEventListener('click', e => { const og = e.target.closest('[data-oyu
   const b = e.target.closest('[data-git],[data-yeni]'); if (!b) return; if (b.dataset.git) location.hash = b.dataset.git; else ac(); });
 addEventListener('hashchange', ac); ac();
 }
+
+</script>
+<script id="arcade">
+/* Ömer Arcade: altı gerçek oyun. Dersin kendi sorularından beslenir.
+   uygulama.js / ders.js'ten SONRA yüklenir; "Oyunlar" sayfasını değiştirir. */
+(() => {
+const W = 400, H = 560, FONT = "'Balsamiq Sans', sans-serif", INKR = '#1d1630';
+const duz = s => String(s).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '');
+const kar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Soru havuzu ---------- */
+function havuz() {
+  const P = [], gor = new Set();
+  const ekle = (q, s, a) => { if (!q || !s || s.length < 4) return; const k = q + '|' + s[0]; if (gor.has(k)) return; if (s.some(x => duz(x).length > 48)) return; gor.add(k); P.push({ q, s: s.map(duz), a: a || '' }); };
+  BOLUM.forEach(b => { (b.soru || []).forEach(x => ekle(x[0], x[1], x[2])); (b.panel || []).forEach(p => (p.test || []).forEach(x => ekle(x[0], x[1], x[2]))); });
+  PROVA.forEach(x => ekle(x[1], x[2], x[3]));
+  return P;
+}
+
+/* ---------- Ses ---------- */
+let ac_, sesAcik = true;
+const bip = (f, t = .09, tip = 'square', v = .06, f2) => { if (!sesAcik) return; try { ac_ = ac_ || new (window.AudioContext || window.webkitAudioContext)(); const o = ac_.createOscillator(), g = ac_.createGain(), n = ac_.currentTime; o.type = tip; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g); g.connect(ac_.destination); o.start(n); o.stop(n + t); } catch (e) {} };
+const sevinc = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => bip(f, .12), i * 80));
+const uzul = () => bip(300, .35, 'sawtooth', .07, 90);
+
+/* ---------- Çizim yardımcıları ---------- */
+let X; // canvas bağlamı
+const daire = (x, y, r, c, k = 3) => { X.beginPath(); X.arc(x, y, r, 0, 7); X.fillStyle = c; X.fill(); if (k) { X.lineWidth = k; X.strokeStyle = INKR; X.stroke(); } };
+const kutu = (x, y, w, h, c, r = 8, k = 3) => { X.beginPath(); X.roundRect(x, y, w, h, r); X.fillStyle = c; X.fill(); if (k) { X.lineWidth = k; X.strokeStyle = INKR; X.stroke(); } };
+const cizgi = (pts, c, k = 3) => { X.beginPath(); pts.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.lineWidth = k; X.strokeStyle = c; X.lineCap = 'round'; X.stroke(); };
+const yazi = (t, x, y, s = 16, c = INKR, dis) => { X.font = `700 ${s}px ${FONT}`; X.textAlign = 'center'; X.textBaseline = 'middle'; if (dis) { X.lineWidth = 4; X.strokeStyle = dis; X.strokeText(t, x, y); } X.fillStyle = c; X.fillText(t, x, y); };
+function satirlar(t, gen, s) { X.font = `700 ${s}px ${FONT}`; const L = []; let l = ''; for (const w of t.split(' ')) { const d = l ? l + ' ' + w : w; if (X.measureText(d).width > gen && l) { L.push(l); l = w; } else l = d; } L.push(l); return L; }
+/* (cx,cy) ortalı, genişliğe sığan etiket; yüksekliğini döndürür */
+function etiket(t, cx, cy, gen, renk = '#fff', s = 15) {
+  let L = satirlar(t, gen - 12, s); while ((L.length > 3 || L.some(l => X.measureText(l).width > gen - 10)) && s > 9) L = satirlar(t, gen - 12, --s);
+  const h = L.length * (s + 3) + 10, w = Math.min(gen, Math.max(44, ...L.map(l => X.measureText(l).width + 18)));
+  cx = Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, cx));
+  kutu(cx - w / 2, cy - h / 2, w, h, renk, 9); L.forEach((l, i) => yazi(l, cx, cy - h / 2 + 5 + (i + .5) * (s + 3), s)); return h;
+}
+const omer = (x, y, s = 1) => { X.save(); X.translate(x, y); X.scale(s, s); kutu(-15, 4, 30, 30, '#e4323c', 8); daire(0, -10, 16, '#ffd2a8'); X.beginPath(); X.arc(0, -13, 16.5, Math.PI, 0); X.fillStyle = '#6b4326'; X.fill(); daire(-6, -8, 2.4, INKR, 0); daire(6, -8, 2.4, INKR, 0); X.beginPath(); X.arc(0, -3, 6, .2, 2.9); X.lineWidth = 2; X.strokeStyle = INKR; X.stroke(); X.restore(); };
+const top = (x, y, r, aci = 0) => { daire(x, y, r, '#fff'); X.save(); X.translate(x, y); X.rotate(aci); daire(0, 0, r * .34, INKR, 0); for (let i = 0; i < 5; i++) { X.rotate(Math.PI * .4); daire(r * .78, 0, r * .19, INKR, 0); } X.restore(); };
+const RENK = ['#ffd21f', '#8fe6ff', '#ff9ccf', '#a6f07a'];
+const dist = (x1, y1, x2, y2) => Math.hypot(x1 - x2, y1 - y2);
+
+/* ==================================================================
+   Her oyun: kur(A) → {yeni(), ciz(dt), bas(p), surukle(p), birak(p), tus(k)}
+   A.soru = {sec:[4 metin], dogru, q, a}; A.bitir(dogruMu) turu kapatır.
+   ================================================================== */
+
+/* 1) PENALTI: köşeyi seç, güç çubuğunu yeşilde durdur */
+function penalti(A) {
+  const Z = [[108, 148], [292, 148], [108, 238], [292, 238]];
+  let hedef, faz, guc, yon, top_, kal, t, sonuc;
+  return {
+    bilgi: 'Doğru cevabın olduğu köşeye dokun. Sonra güç çubuğu yeşildeyken tekrar dokun!',
+    yeni() { hedef = -1; faz = 'nisan'; guc = 0; yon = 1; top_ = { x: 200, y: 470, r: 22 }; kal = { x: 200, y: 215, a: 0 }; t = 0; sonuc = ''; },
+    bas(p) {
+      if (faz === 'nisan' || faz === 'guc' && p.y < 300) { const i = Z.findIndex(z => Math.abs(p.x - z[0]) < 90 && Math.abs(p.y - z[1]) < 45); if (i >= 0) { hedef = i; faz = 'guc'; bip(500, .05); return; } }
+      if (faz === 'guc') { faz = 'ucus'; t = 0; sonuc = guc > .86 ? 'aut' : guc < .45 ? 'zayif' : hedef === A.soru.dogru ? 'gol' : 'kurtar'; bip(150, .15, 'triangle', .15, 60); }
+    },
+    tus(k) { if ('1234'.includes(k) && faz !== 'ucus') { hedef = +k - 1; faz = 'guc'; } if (k === ' ' && faz === 'guc') this.bas({ x: 200, y: 500 }); },
+    ciz(dt) {
+      X.fillStyle = '#5ec8ff'; X.fillRect(0, 0, W, 90); for (let i = 0; i < 40; i++) daire((i * 53) % 400, 40 + (i % 3) * 16, 9, ['#e4323c', '#ffd21f', '#fff', '#6a35c9'][i % 4], 2);
+      X.fillStyle = '#35b558'; X.fillRect(0, 90, W, H); for (let i = 0; i < 5; i++) { X.fillStyle = '#2fa84f'; X.fillRect(0, 290 + i * 60, W, 30); }
+      kutu(14, 96, 372, 196, '#1f7a3a', 2, 0); for (let x = 14; x <= 386; x += 22) cizgi([[x, 96], [x, 292]], '#ffffff55', 1); for (let y = 96; y <= 292; y += 22) cizgi([[14, y], [386, y]], '#ffffff55', 1);
+      cizgi([[14, 292], [14, 96], [386, 96], [386, 292]], '#fff', 8);
+      Z.forEach((z, i) => etiket(A.soru.sec[i], z[0], z[1], 172, i === hedef ? '#ffd21f' : '#fff'));
+      if (faz === 'guc') { guc += yon * dt * 1.25; if (guc > 1) { guc = 1; yon = -1; } if (guc < 0) { guc = 0; yon = 1; } }
+      if (faz === 'ucus') {
+        t = Math.min(1, t + dt * 1.9); const z = Z[hedef];
+        const hx = sonuc === 'aut' ? z[0] : z[0], hy = sonuc === 'aut' ? 40 : sonuc === 'zayif' ? 300 : z[1];
+        top_.x = 200 + (hx - 200) * t; top_.y = 470 + (hy - 470) * t - Math.sin(t * Math.PI) * 40; top_.r = 22 - 9 * t;
+        const kx = sonuc === 'gol' ? (z[0] < 200 ? 300 : 100) : z[0], ky = sonuc === 'gol' ? 230 : Math.max(150, hy);
+        kal.x += (kx - kal.x) * dt * 7; kal.y += (ky - kal.y) * dt * 7; kal.a = (kal.x - 200) / 130;
+        if (t >= 1) { faz = 'bitti'; A.bitir(sonuc === 'gol', { gol: 'GOOOL!', kurtar: 'Kaleci kurtardı!', aut: 'Üstten auta! Güç fazla.', zayif: 'Zayıf vuruş! Yeşilde bas.' }[sonuc], sonuc === 'aut' || sonuc === 'zayif'); }
+      }
+      X.save(); X.translate(kal.x, kal.y); X.rotate(kal.a * .9); kutu(-19, -6, 38, 46, '#ff8a1e', 10); cizgi([[-17, 2], [-42, -20]], '#ff8a1e', 11); cizgi([[17, 2], [42, -20]], '#ff8a1e', 11); daire(-44, -23, 9, '#fff'); daire(44, -23, 9, '#fff'); daire(0, -20, 15, '#ffd2a8'); daire(-5, -21, 2, INKR, 0); daire(5, -21, 2, INKR, 0); X.restore();
+      top(top_.x, top_.y, top_.r, t * 9);
+      if (faz === 'nisan' || faz === 'guc') omer(130, 480, 1.3);
+      if (faz === 'guc') { kutu(60, 520, 280, 24, '#fff', 12); X.fillStyle = '#35b558'; X.fillRect(60 + 280 * .45, 523, 280 * .41, 18); X.fillStyle = '#e4323c'; X.fillRect(60 + 280 * .86, 523, 280 * .14 - 4, 18); cizgi([[62 + 276 * guc, 514], [62 + 276 * guc, 550]], INKR, 6); }
+      if (faz === 'nisan') yazi('Önce köşeyi seç', 200, 530, 18, '#fff', INKR);
+    } };
+}
+
+/* 2) BASKETBOL: topu geriye çek, bırak */
+function basket(A) {
+  const P = [[104, 150], [296, 150], [104, 290], [296, 290]], BAS = { x: 200, y: 460 }, G = 900;
+  let b, cek, ucuyor, atis, iz;
+  const hiz = () => ({ vx: (BAS.x - cek.x) * 5, vy: (BAS.y - cek.y) * 10 });
+  const sifirla = () => { b = { x: BAS.x, y: BAS.y, vx: 0, vy: 0 }; cek = null; ucuyor = false; iz = 0; };
+  return {
+    bilgi: 'Topu parmağınla aşağı doğru çek, nişan al ve bırak. Doğru cevabın potasına at! 3 atış hakkın var.',
+    yeni() { atis = 3; sifirla(); },
+    bas(p) { if (!ucuyor && atis > 0 && dist(p.x, p.y, b.x, b.y) < 90) cek = p; },
+    surukle(p) { if (cek) cek = { x: Math.max(70, Math.min(330, p.x)), y: Math.max(465, Math.min(H + 20, p.y)) }; },
+    birak() { if (!cek) return; if (cek.y - BAS.y < 30) { cek = null; return; } const v = hiz(); b.vx = v.vx; b.vy = v.vy; cek = null; ucuyor = true; atis--; bip(220, .1, 'triangle', .1, 440); },
+    ciz(dt) {
+      X.fillStyle = '#3b2a6e'; X.fillRect(0, 0, W, H); X.fillStyle = '#c9843f'; X.fillRect(0, 470, W, 90); for (let x = 0; x < W; x += 40) cizgi([[x, 470], [x, H]], '#a86b2c', 2);
+      if (ucuyor) { for (let i = 0; i < 4; i++) { const d = dt / 4, oy = b.y; b.vy += G * d; b.x += b.vx * d; b.y += b.vy * d; iz += d * 8;
+          if (b.x < 18 || b.x > W - 18) { b.vx *= -.7; b.x = Math.max(18, Math.min(W - 18, b.x)); bip(180, .05); }
+          const j = P.findIndex(q => b.vy > 0 && oy < q[1] && b.y >= q[1] && Math.abs(b.x - q[0]) < 30);
+          if (j >= 0) { ucuyor = false; b.x = P[j][0]; A.bitir(j === A.soru.dogru, j === A.soru.dogru ? 'BASKET!' : 'Yanlış potaya girdi!'); break; } }
+        if (ucuyor && b.y > H + 40) { bip(120, .12); if (atis > 0) sifirla(); else { ucuyor = false; A.bitir(false, 'Atışlar bitti!'); } } }
+      P.forEach((q, i) => { kutu(q[0] - 40, q[1] - 62, 80, 56, '#fff', 5); kutu(q[0] - 17, q[1] - 36, 34, 24, '#ffffff', 2, 3); for (let k = -2; k <= 2; k++) cizgi([[q[0] + k * 15, q[1]], [q[0] + k * 8, q[1] + 30]], '#ffffffaa', 2); cizgi([[q[0] - 20, q[1] + 18], [q[0] + 20, q[1] + 18]], '#ffffffaa', 2); });
+      top_b(b.x, b.y);
+      P.forEach((q, i) => { cizgi([[q[0] - 34, q[1]], [q[0] + 34, q[1]]], '#ff5a1e', 7); etiket(A.soru.sec[i], q[0], q[1] + 54, 178, RENK[i]); });
+      if (cek) { const v = hiz(); for (let k = 1; k <= 9; k++) { const s = k * .045; daire(BAS.x + v.vx * s, BAS.y + v.vy * s + G * s * s / 2, 5 - k * .3, '#ffffff', 0); } cizgi([[BAS.x, BAS.y], [cek.x, cek.y]], '#ffd21f', 5); daire(cek.x, cek.y, 9, '#ffd21f'); }
+      yazi('Atış: ' + '🏀'.repeat(atis), 66, 540, 17, '#fff', INKR); omer(345, 500, 1.1);
+    } };
+  function top_b(x, y) { daire(x, y, 18, '#f08a24'); X.save(); X.translate(x, y); X.rotate(iz); cizgi([[-18, 0], [18, 0]], INKR, 2); cizgi([[0, -18], [0, 18]], INKR, 2); X.beginPath(); X.arc(-22, 0, 17, -.8, .8); X.moveTo(22 - 12, -12); X.arc(22, 0, 17, Math.PI - .8, Math.PI + .8); X.lineWidth = 2; X.strokeStyle = INKR; X.stroke(); X.restore(); }
+}
+
+/* 3) UZAY SAVAŞI: gemiyi sürükle, doğru göktaşını vur */
+function uzay(A) {
+  let gx = 200, mermi, tas, ates, yildiz = Array.from({ length: 45 }, () => [Math.random() * W, Math.random() * H, Math.random() * 2 + .5]), sol, sag, vakit;
+  return {
+    bilgi: 'Parmağınla gemiyi sağa sola sürükle; gemi kendi ateş eder. Yalnız DOĞRU göktaşını vur, yanlışlardan uzak dur!',
+    yeni() { mermi = []; ates = 1.1; vakit = 0; const S = kar([0, 1, 2, 3]); tas = A.soru.sec.map((t, i) => ({ t, i, x: 58 + S[i] * 95, y: 82 - (S[i] % 2) * 46, vx: (Math.random() - .5) * 30, vy: 19 + A.seviye * 3 })); },
+    bas(p) { gx = p.x; }, surukle(p) { gx = p.x; },
+    tus(k) { if (k === 'ArrowLeft') gx -= 34; if (k === 'ArrowRight') gx += 34; },
+    ciz(dt) {
+      gx = Math.max(24, Math.min(W - 24, gx)); vakit += dt;
+      X.fillStyle = '#0d1033'; X.fillRect(0, 0, W, H); yildiz.forEach(s => { s[1] = (s[1] + dt * 30 * s[2]) % H; daire(s[0], s[1], s[2], '#fff', 0); });
+      ates -= dt; if (ates <= 0 && !A.donuk) { mermi.push({ x: gx, y: 488 }); ates = .42; bip(880, .04, 'square', .02, 440); }
+      mermi.forEach(m => { m.y -= 520 * dt; kutu(m.x - 3, m.y - 8, 6, 16, '#ffe14a', 3, 0); });
+      let bitti = null;
+      tas.forEach(a => { if (!A.donuk) { a.x += a.vx * dt; a.y += a.vy * dt; if (a.x < 40 || a.x > W - 40) a.vx *= -1; }
+        daire(a.x, a.y, 34, '#9a7b62'); daire(a.x - 12, a.y - 10, 7, '#7d614c', 0); daire(a.x + 14, a.y + 8, 9, '#7d614c', 0); etiket(a.t, a.x, a.y + 4, 100, RENK[a.i], 13);
+        const m = mermi.find(m => m.y > -5 && dist(m.x, m.y, a.x, a.y) < 38); if (m && !bitti && !A.donuk) { m.y = -99; bitti = [a.i === A.soru.dogru, a.i === A.soru.dogru ? 'TAM İSABET!' : 'Yanlış göktaşı!']; }
+        if (!A.donuk && !bitti && a.i === A.soru.dogru && a.y > 455) bitti = [false, 'Doğru göktaşı kaçtı!']; });
+      tas = tas.filter(a => a.i === A.soru.dogru || a.y < H + 40); mermi = mermi.filter(m => m.y > -20);
+      X.save(); X.translate(gx, 515); X.beginPath(); X.moveTo(0, -30); X.lineTo(24, 22); X.lineTo(-24, 22); X.closePath(); X.fillStyle = '#e4323c'; X.fill(); X.lineWidth = 3; X.strokeStyle = '#fff'; X.stroke(); daire(0, 4, 10, '#8fe6ff'); daire(0, 28 + Math.sin(vakit * 30) * 2, 6, '#ffb13d', 0); X.restore();
+      if (bitti) A.bitir(...bitti);
+    } };
+}
+
+/* 4) ENGELLİ KOŞU: şerit değiştir, koni atla, doğru kapıdan geç */
+function kosu(A) {
+  const SX = [70, 200, 330];
+  let serit = 1, x = 200, kapi, engel, yol = 0, sec, dx0, sersem, puanBekle;
+  const git = d => { serit = Math.max(0, Math.min(2, serit + d)); bip(400, .04); };
+  return {
+    bilgi: 'Ekranın soluna ya da sağına dokun (ok tuşları da olur). Konilerden kaç, DOĞRU kapıdan koşarak geç!',
+    yeni() { const yanlis = kar([0, 1, 2, 3].filter(i => i !== A.soru.dogru)).slice(0, 2); sec = kar([A.soru.dogru, ...yanlis]); kapi = -520; sersem = 0; engel = [0, 1, 2].map(i => ({ s: Math.random() * 3 | 0, y: -60 - i * 170 })); },
+    bas(p) { dx0 = p.x; git(p.x < x ? -1 : 1); },
+    tus(k) { if (k === 'ArrowLeft') git(-1); if (k === 'ArrowRight') git(1); },
+    ciz(dt) {
+      const v = A.donuk ? 0 : sersem > 0 ? 60 : 135 + A.seviye * 8; sersem -= dt; yol += v * dt;
+      X.fillStyle = '#35b558'; X.fillRect(0, 0, W, H); X.fillStyle = '#c4583c'; X.fillRect(8, 0, 384, H);
+      [136, 264].forEach(lx => { for (let y = (yol % 60) - 60; y < H; y += 60) cizgi([[lx, y], [lx, y + 32]], '#fff', 5); });
+      kapi += v * dt; engel.forEach(e => e.y += v * dt);
+      x += (SX[serit] - x) * Math.min(1, dt * 14);
+      engel.forEach(e => { if (e.y > -20 && e.y < H) { const ex = SX[e.s]; X.beginPath(); X.moveTo(ex, e.y - 24); X.lineTo(ex + 22, e.y + 18); X.lineTo(ex - 22, e.y + 18); X.closePath(); X.fillStyle = '#ff8a1e'; X.fill(); X.lineWidth = 3; X.strokeStyle = INKR; X.stroke(); cizgi([[ex - 9, e.y], [ex + 9, e.y]], '#fff', 6);
+          if (!e.carp && Math.abs(e.y - 455) < 30 && Math.abs(x - ex) < 34) { e.carp = 1; sersem = .8; A.puanEkle(-5); uzul(); } } });
+      if (kapi > -80) sec.forEach((j, i) => { kutu(SX[i] - 60, kapi - 5, 120, 10, RENK[i], 4); cizgi([[SX[i] - 58, kapi], [SX[i] - 58, kapi + 40]], INKR, 6); cizgi([[SX[i] + 58, kapi], [SX[i] + 58, kapi + 40]], INKR, 6); });
+      sec.forEach((j, i) => etiket(A.soru.sec[j], SX[i], Math.max(48, kapi - 36), 126, RENK[i], 14));
+      if (!A.donuk && kapi > 430) { const ok = sec[serit] === A.soru.dogru; A.bitir(ok, ok ? 'Harika koşu!' : 'Yanlış kapı!'); }
+      const z = Math.sin(yol / 14); cizgi([[x - 7, 486], [x - 7 - z * 9, 508]], '#2a4fb0', 8); cizgi([[x + 7, 486], [x + 7 + z * 9, 508]], '#2a4fb0', 8);
+      if (sersem > 0) yazi('💫', x, 420, 24); omer(x, 456, 1.15);
+    } };
+}
+
+/* 5) OKÇULUK: yayı ger, hareket eden balonu vur */
+function okcu(A) {
+  const YAY = { x: 200, y: 505 };
+  let bal, ok_, cek, hak, vakit = 0;
+  return {
+    bilgi: 'Yayı parmağınla geriye (aşağı) çek, nişan çizgisini ayarla ve bırak. Hareket eden DOĞRU balonu patlat! 4 okun var.',
+    yeni() { hak = 4; ok_ = null; cek = null; bal = A.soru.sec.map((t, i) => ({ t, i, y: 90 + i * 88, f: Math.random() * 6, h: (.5 + Math.random() * .4 + A.seviye * .05) * (i % 2 ? 1 : -1), yok: false })); },
+    bas(p) { if (!ok_ && hak > 0 && p.y > 420) cek = p; },
+    surukle(p) { if (cek) cek = p; },
+    birak() { if (!cek) return; const dx = YAY.x - cek.x, dy = YAY.y - cek.y, m = Math.hypot(dx, dy); if (dy < -12) { ok_ = { x: YAY.x, y: YAY.y, vx: dx / m * 640, vy: dy / m * 640 }; hak--; bip(700, .12, 'sawtooth', .04, 200); } cek = null; },
+    ciz(dt) {
+      if (!A.donuk) vakit += dt;
+      X.fillStyle = '#9fdcff'; X.fillRect(0, 0, W, H); [[60, 60], [300, 250], [120, 420]].forEach(c => [0, 22, 44].forEach((d, i) => daire(c[0] + d, c[1] - (i % 2) * 10, 20, '#ffffffcc', 0))); X.fillStyle = '#35b558'; X.fillRect(0, 525, W, 35);
+      bal.forEach(b => { if (b.yok) return; b.x = 200 + Math.sin(vakit * b.h + b.f) * 140; cizgi([[b.x, b.y + 22], [b.x + 4, b.y + 48]], INKR, 1.5); X.beginPath(); X.ellipse(b.x, b.y, 27, 31, 0, 0, 7); X.fillStyle = ['#e4323c', '#6a35c9', '#ff8a1e', '#1d7d3f'][b.i]; X.fill(); X.lineWidth = 3; X.strokeStyle = INKR; X.stroke(); daire(b.x - 9, b.y - 12, 6, '#ffffff99', 0); etiket(b.t, b.x, b.y + 38, 160, '#fff', 14); });
+      if (ok_) { ok_.x += ok_.vx * dt; ok_.y += ok_.vy * dt; const a = Math.atan2(ok_.vy, ok_.vx); cizgi([[ok_.x - Math.cos(a) * 34, ok_.y - Math.sin(a) * 34], [ok_.x, ok_.y]], '#6b4326', 5); daire(ok_.x, ok_.y, 4, INKR, 0);
+        const b = bal.find(b => !b.yok && dist(ok_.x, ok_.y, b.x, b.y) < 30);
+        if (b) { b.yok = true; ok_ = null; bip(90, .1, 'square', .15); A.bitir(b.i === A.soru.dogru, b.i === A.soru.dogru ? 'ON İKİDEN!' : 'Yanlış balon!'); }
+        else if (ok_.y < -20 || ok_.x < -20 || ok_.x > W + 20) { ok_ = null; if (hak <= 0) A.bitir(false, 'Okların bitti!'); } }
+      X.save(); X.translate(YAY.x, YAY.y); const a = cek ? Math.atan2(YAY.y - cek.y, YAY.x - cek.x) : -Math.PI / 2; X.rotate(a + Math.PI / 2); X.beginPath(); X.arc(0, 14, 40, Math.PI * 1.15, Math.PI * 1.85); X.lineWidth = 7; X.strokeStyle = '#8a5a2b'; X.stroke(); const g = cek ? 26 : 0; cizgi([[-35, -5], [0, -5 + g], [35, -5]], INKR, 2); if (!ok_ && hak > 0) cizgi([[0, -5 + g], [0, -44 + g]], '#6b4326', 5); X.restore();
+      if (cek) { for (let k = 1; k < 12; k++) daire(YAY.x + Math.cos(a) * k * 30, YAY.y + Math.sin(a) * k * 30, 3, '#1d163066', 0); }
+      yazi('Ok: ' + hak, 52, 543, 18, '#fff', INKR); omer(330, 505, 1);
+    } };
+}
+
+/* 6) YILAN: A-B-C-D yemlerinden doğrusunu ye */
+function yilan(A) {
+  const N = 16, K = 25, HARF = 'ABCD';
+  let y, d, sira, yem, t, p0;
+  const yon = (dx, dy) => { if (d[0] !== -dx || d[1] !== -dy) sira = [dx, dy]; };
+  const bos = () => { for (;;) { const c = [1 + (Math.random() * (N - 2) | 0), 1 + (Math.random() * (N - 2) | 0)]; if (!y.some(s => dist(...s, ...c) < 3) && !yem.some(f => dist(f[0], f[1], ...c) < 4)) return c; } };
+  const uz = () => Math.min(14, 3 + A.dogruSay);
+  const don = () => { y = [[8, 8], [7, 8], [6, 8]]; d = [1, 0]; sira = d; t = -1; };
+  return {
+    bilgi: 'Parmağını kaydır ya da alttaki oklara bas (klavye okları da olur). DOĞRU harfli elmayı ye, kendine çarpma!',
+    ek: () => '<ol class="arc-sik">' + A.soru.sec.map((s, i) => `<li style="background:${RENK[i]}"><b>${HARF[i]}</b> ${s}</li>`).join('') + '</ol>',
+    yeni() { if (!y) don(); yem = []; for (let i = 0; i < 4; i++) yem.push(bos()); t = -.8; },
+    bas(p) { p0 = p; if (p.y > 404) { const dx = p.x - 200, dy = p.y - 482; Math.abs(dx) > Math.abs(dy) ? yon(Math.sign(dx), 0) : yon(0, Math.sign(dy)); p0 = null; } },
+    surukle(p) { if (!p0) return; const dx = p.x - p0.x, dy = p.y - p0.y; if (Math.hypot(dx, dy) > 24) { Math.abs(dx) > Math.abs(dy) ? yon(Math.sign(dx), 0) : yon(0, Math.sign(dy)); p0 = p; } },
+    tus(k) { ({ ArrowLeft: () => yon(-1, 0), ArrowRight: () => yon(1, 0), ArrowUp: () => yon(0, -1), ArrowDown: () => yon(0, 1) }[k] || (() => {}))(); },
+    ciz(dt) {
+      if (!A.donuk) t += dt;
+      if (!A.donuk && t > Math.max(.15, .24 - A.seviye * .01)) { t = 0; d = sira; const b = [(y[0][0] + d[0] + N) % N, (y[0][1] + d[1] + N) % N];
+        if (y.slice(0, -1).some(s => s[0] === b[0] && s[1] === b[1])) { don(); A.bitir(false, 'Kendine çarptın!'); }
+        else { y.unshift(b); const i = yem.findIndex(f => f[0] === b[0] && f[1] === b[1]);
+          if (i >= 0) { const ok = i === A.soru.dogru; yem = []; A.bitir(ok, ok ? 'Ham! Doğru elma.' : 'Yanlış elma!'); }
+          while (y.length > uz()) y.pop(); } }
+      X.fillStyle = '#232a5c'; X.fillRect(0, 0, W, H); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { X.fillStyle = (i + j) % 2 ? '#a9e06b' : '#9ed65f'; X.fillRect(i * K, j * K, K, K); }
+      yem.forEach((f, i) => { const px = f[0] * K + K / 2, py = f[1] * K + K / 2; daire(px, py, 13, RENK[i]); cizgi([[px, py - 13], [px + 5, py - 19]], '#1d7d3f', 3); yazi(HARF[i], px, py + 1, 16); });
+      y.slice().reverse().forEach((s, i, L) => daire(s[0] * K + K / 2, s[1] * K + K / 2, i === L.length - 1 ? 13 : 10, i === L.length - 1 ? '#ff8a1e' : '#ffd21f'));
+      const h = y[0]; daire(h[0] * K + 8, h[1] * K + 9, 2.5, INKR, 0); daire(h[0] * K + 17, h[1] * K + 9, 2.5, INKR, 0);
+      [['▲', 200, 440], ['◀', 130, 490], ['▶', 270, 490], ['▼', 200, 530]].forEach(([s, x, yy]) => { kutu(x - 32, yy - 24, 64, 48, '#fff', 12); yazi(s, x, yy, 22); });
+    } };
+}
+
+const OYNA = [
+  { id: 'penalti', ad: 'Penaltı Kralı', s: '⚽', renk: '#35b558', f: penalti, bilgi: 'Köşeyi seç, gücü ayarla, golü at.' },
+  { id: 'basket', ad: 'Pota Ustası', s: '🏀', renk: '#f08a24', f: basket, bilgi: 'Topu çek bırak, doğru potaya sok.' },
+  { id: 'uzay', ad: 'Uzay Savunması', s: '🚀', renk: '#232a78', f: uzay, bilgi: 'Gemini sürükle, doğru göktaşını vur.' },
+  { id: 'kosu', ad: 'Engelli Koşu', s: '🏃', renk: '#c4583c', f: kosu, bilgi: 'Konilerden kaç, doğru kapıdan geç.' },
+  { id: 'okcu', ad: 'Balon Okçusu', s: '🎯', renk: '#2f8fd0', f: okcu, bilgi: 'Yayı ger, hareket eden balonu vur.' },
+  { id: 'yilan', ad: 'Aç Yılan', s: '🐍', renk: '#1d7d3f', f: yilan, bilgi: 'Doğru harfli elmayı ye, büyü.' },
+];
+
+/* ---------- Oyun çerçevesi ---------- */
+let dur = () => {};
+function baslat(kutuEl, o, bitince) {
+  dur();
+  kutuEl.onclick = null;
+  kutuEl.innerHTML = `<div class="arc"><div class="arc-ust"><span>Soru <b data-n></b></span><span>Puan <b data-p></b></span><span data-c></span><button data-ses type="button" aria-label="Sesi aç veya kapat">${sesAcik ? '🔊' : '🔇'}</button></div><p class="arc-soru" data-q></p><div data-ek></div><div class="arc-alan"><canvas width="${W * 2}" height="${H * 2}" aria-label="${o.ad}"></canvas><div class="arc-pano" data-pano></div></div></div>`;
+  const $k = s => kutuEl.querySelector(s), cv = $k('canvas'), pano = $k('[data-pano]');
+  const ctx = cv.getContext('2d'); let P = kar(havuz()), n = 0, puan = 0, can = 3, seri = 0, raf = 0, son = 0, bekle = true, canli = true, donus = null;
+  const TOPLAM = Math.min(10, P.length);
+  const A = { soru: null, donuk: true, seviye: 0, dogruSay: 0, puanEkle(x) { puan = Math.max(0, puan + x); ust(); } };
+  const oyun = o.f(A);
+  const ust = () => { $k('[data-n]').textContent = `${Math.min(n + 1, TOPLAM)}/${TOPLAM}`; $k('[data-p]').textContent = puan; $k('[data-c]').textContent = '❤️'.repeat(can) + '🤍'.repeat(3 - can); };
+  const panoGoster = (html, fn) => { pano.innerHTML = html; pano.hidden = false; pano.classList.toggle('tam', !fn.alt); pano.querySelector('button').onclick = () => { pano.hidden = true; fn(); }; };
+  function yeniSoru() {
+    const s = P[n % P.length], S = kar([0, 1, 2, 3]);
+    A.soru = { q: s.q, sec: S.map(i => s.s[i]), dogru: S.indexOf(0), a: s.a }; A.seviye = Math.min(5, A.dogruSay / 2);
+    $k('[data-q]').innerHTML = s.q; oyun.yeni(); $k('[data-ek]').innerHTML = oyun.ek ? oyun.ek() : ''; ust(); A.donuk = false; bekle = false;
+  }
+  A.bitir = (dogru, mesaj, teknik) => {
+    if (bekle) return; bekle = true; A.donuk = true;
+    if (dogru) { const kazanc = 100 + seri * 20; puan += kazanc; seri++; A.dogruSay++; sevinc(); } else { can--; seri = 0; uzul(); }
+    ust();
+    /* sonuç animasyonu görünsün diye kısa gecikme */
+    donus = setTimeout(() => {
+      if (!canli) return;
+      const bitti = can <= 0 || n + 1 >= TOPLAM;
+      const cevap = dogru ? '' : teknik ? '' : `<p>Doğru cevap: <b>${A.soru.sec[A.soru.dogru]}</b></p>`;
+      const fn = () => { if (bitti) return sonuc(); n++; yeniSoru(); };
+      fn.alt = true;
+      panoGoster(`<h3 class="${dogru ? 'iyi' : 'kotu'}">${mesaj}</h3>${cevap}${teknik || !A.soru.a ? '' : `<p class="acik">${A.soru.a}</p>`}<button type="button" class="dev">${bitti ? 'Sonucu gör' : 'Devam ▶'}</button>`, fn);
+    }, 650);
+  };
+  function sonuc() {
+    const rekor = bitince(puan);
+    const fn = () => baslat(kutuEl, o, bitince);
+    panoGoster(`<h3>${can > 0 ? '🏆 Tur tamam!' : 'Canların bitti!'}</h3><p><b>${puan}</b> puan · ${A.dogruSay} doğru</p>${rekor ? '<p class="iyi"><b>YENİ REKOR!</b></p>' : ''}<button type="button" class="dev">Tekrar oyna</button>`, fn);
+  }
+  const nokta = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!bekle) oyun.bas && oyun.bas(nokta(e)); };
+  cv.onpointermove = e => { if (!bekle && e.buttons) oyun.surukle && oyun.surukle(nokta(e)); };
+  cv.onpointerup = e => { if (!bekle) oyun.birak && oyun.birak(nokta(e)); };
+  const tus = e => { if (!pano.hidden || e.repeat && e.key === ' ') return; if (e.key.startsWith('Arrow') || e.key === ' ' || '1234'.includes(e.key)) { e.preventDefault(); if (!bekle) oyun.tus && oyun.tus(e.key); } };
+  addEventListener('keydown', tus);
+  $k('[data-ses]').onclick = e => { sesAcik = !sesAcik; e.target.textContent = sesAcik ? '🔊' : '🔇'; };
+  dur = () => { canli = false; cancelAnimationFrame(raf); clearTimeout(donus); removeEventListener('keydown', tus); };
+  const dongu = z => { if (!cv.isConnected) return dur(); const dt = Math.min(.05, (z - son) / 1000 || 0); son = z; X = ctx; X.setTransform(2, 0, 0, 2, 0, 0); if (A.soru) oyun.ciz(dt); else { X.fillStyle = o.renk; X.fillRect(0, 0, W, H); } raf = requestAnimationFrame(dongu); };
+  raf = requestAnimationFrame(dongu);
+  ust();
+  const basla = () => yeniSoru();
+  panoGoster(`<h3>${o.s} ${o.ad}</h3><p>${oyun.bilgi}</p><p>3 canın var. Her doğru 100 puan, seri yaparsan daha fazla!</p><button type="button" class="dev">BAŞLA</button>`, basla);
+  Arcade.durum = () => ({ A, puan, can, n, bekle });
+}
+
+/* ---------- Sayfa ---------- */
+const stil = document.createElement('style');
+stil.textContent = `.arc-oynuyor .arc-liste,.arc-oynuyor>.bb{display:none}.arc-geri{display:none;margin:0 auto 8px;font:inherit;font-weight:700;background:#fff;color:#1d1630;border:3px solid #1d1630;border-radius:10px;padding:6px 14px;cursor:pointer}.arc-oynuyor .arc-geri{display:block}
+.arc{max-width:440px;width:min(440px,100%,max(280px,calc((100vh - 270px) * .714)));margin:0 auto;user-select:none;-webkit-user-select:none}.arc-ust{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--k,#1d1630);color:#fff;border-radius:12px 12px 0 0;padding:6px 10px;font-weight:700}.arc-ust button{background:none;border:0;font-size:20px;cursor:pointer}
+.arc-soru{margin:0;background:#ffe14a;color:#1d1630;border:3px solid #1d1630;padding:8px 10px;font-weight:700;font-size:17px;text-align:center}
+.arc-sik{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr}.arc-sik li{border:2px solid #1d1630;padding:4px 8px;font-size:14px;color:#1d1630}
+.arc-alan{position:relative}.arc-alan canvas{display:block;width:100%;height:auto;touch-action:none;border:3px solid #1d1630;box-sizing:border-box;cursor:pointer}
+.arc-pano{position:absolute;left:10px;right:10px;bottom:12px;background:#fff;color:#1d1630;border:4px solid #1d1630;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:5px 5px 0 #1d1630}.arc-pano.tam{top:50%;bottom:auto;transform:translateY(-50%)}.arc-pano[hidden]{display:none}.arc-pano h3{margin:0 0 6px;font-size:26px}.arc-pano p{margin:6px 0}.arc-pano .iyi{color:#14793a}.arc-pano .kotu{color:#c22531}.arc-pano .acik{font-size:15px}
+.arc-kart{display:flex;flex-direction:column;align-items:center;gap:4px;border:4px solid #1d1630;border-radius:18px;padding:14px 8px;background:#fff;color:#1d1630;cursor:pointer;font:inherit;box-shadow:5px 5px 0 #1d1630}.arc-kart i{font-style:normal;font-size:44px;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;border:3px solid #1d1630}.arc-kart b{font-size:19px}.arc-kart small{font-size:13px}.arc-kart em{font-style:normal;font-size:13px;font-weight:700}
+.arc-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:14px 0}`;
+document.head.appendChild(stil);
+
+window.Arcade = { baslat, havuz, OYNA };
+window.ArcadeSayfa = function ({ renk, ana, kayit, sakla }) {
+  renk('#c2188f');
+  const rek = id => ((kayit.o || {})['a_' + id] ? 'Rekor: ' + kayit.o['a_' + id] : 'Henüz oynamadın');
+  ana.innerHTML = `<div class="ic"><header class="bb"><h2>Oyun Salonu</h2><p>Altı oyun. Cevabı bilmek yetmez, nişan da alacaksın!</p></header><div class="arc-liste">${OYNA.map((o, i) => `<button type="button" class="arc-kart" data-arc="${i}"><i style="background:${o.renk}">${o.s}</i><b>${o.ad}</b><small>${o.bilgi}</small><em data-r="${o.id}">${rek(o.id)}</em></button>`).join('')}</div><button type="button" class="arc-geri">◀ Bütün oyunlar</button><div id="arcK"></div></div>`;
+  ana.querySelectorAll('[data-arc]').forEach(b => b.onclick = () => {
+    const o = OYNA[+b.dataset.arc], k = ana.querySelector('#arcK');
+    baslat(k, o, p => { const R = kayit.o || (kayit.o = {}), yeni = p > (R['a_' + o.id] || 0); if (yeni) { R['a_' + o.id] = p; sakla(); ana.querySelector(`[data-r="${o.id}"]`).textContent = 'Rekor: ' + p; } return yeni; });
+    ana.querySelector('.ic').classList.add('arc-oynuyor'); scrollTo(0, 0);
+  });
+  ana.querySelector('.arc-geri').onclick = () => { dur(); ana.querySelector('#arcK').innerHTML = ''; ana.querySelector('.ic').classList.remove('arc-oynuyor'); };
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', () => { if (location.hash !== '#oyunlar') dur(); });
+if (location.hash === '#oyunlar') dispatchEvent(new HashChangeEvent('hashchange'));
+})();
 
 </script>
 </body>
