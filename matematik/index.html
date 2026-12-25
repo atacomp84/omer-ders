@@ -352,6 +352,7 @@ const BOLUM = [
   { bg: 'b-seftali', cap: 'Dedenin iki uyarısı.', say: [['dede', 'Üç doğru <b>aynı noktada</b> kesişirse üç ayrı köşe oluşmaz; üçgen de oluşmaz.', 'sol'], ['azra', 'İki <b>paralel</b> doğruyu tek bir doğru keserse de sınır kapanmaz.', 'sag']],
     svg: g(100, 150, 1, uz([-60, -40], [60, 40], 10, '#25d6e8') + uz([-60, 40], [60, -40], 10, '#ffd21f') + uz([0, -64], [0, 64], 6, '#ff8fd0') + nk(0, 0)) + carpi(100, 236, 13) + g(296, 150, 1, uz([-70, -34], [70, -34], 10, '#25d6e8') + uz([-70, 34], [70, 34], 10, '#25d6e8') + uz([-40, -64], [40, 64], 6, '#ffd21f')) + carpi(296, 236, 13) },
   { w: 1, bg: 'b-yesil', cap: 'Çokgen mi, değil mi? Karmakarış’a sen öğret.', oyun: 'cokgenmi' },
+  { w: 1, tam: 1, bg: 'b-sari', cap: "Ders notlarından: Doğru sayısı ve çokgenin adı.", html: "<div class=\"tw\"><table class=\"tbl\"><tr><th>Doğru sayısı</th><th>Kenar sayısı</th><th>Çokgenin adı</th></tr><tr><td>3</td><td>3</td><td>üçgen</td></tr><tr><td>4</td><td>4</td><td>dörtgen</td></tr><tr><td>5</td><td>5</td><td>beşgen</td></tr><tr><td>6</td><td>6</td><td>altıgen</td></tr><tr><td>7</td><td>7</td><td>yedigen</td></tr><tr><td>8</td><td>8</td><td>sekizgen</td></tr></table></div>", not: "İki doğru kapalı bir şekil <b>oluşturamaz</b>; en az 3 doğru gerekir. Son çizilen doğru ilk doğruyu kesmezse şekil <b>kapanmaz</b>. Selin d₁…d₅ doğrularını sırayla çiziyor, d₅ de d₁’i kesiyor: şekil <b>beşgendir</b>; 5 kenarı ve 5 köşesi vardır." },
  ], soru: [
   ['6 doğrunun ardışık kesişimiyle oluşan çokgenin adı nedir?', ['Altıgen', 'Beşgen', 'Yedigen', 'Sekizgen'], 'Doğru sayısı kenar sayısına eşittir: 6 doğru, 6 kenar, altıgen.'],
   ['Çember neden çokgen değildir?', ['Eğri çizgiyle sınırlı olduğu için', 'Kapalı bir şekil olmadığı için', 'Köşeleri çok fazla olduğu için', 'İçi boş bir şekil olduğu için'], 'Çokgenin kenarları doğru parçası olmalıdır. Çember kapalıdır ama eğri çizgiyle sınırlıdır.'],
@@ -361,6 +362,7 @@ const BOLUM = [
   ['6 doğrunun ardışık kesişimiyle oluşan çokgenin adı nedir?', 'Altıgen.'],
   ['“Bir çember, kapalı bir şekil olduğu için çokgendir.” Doğru mu, yanlış mı? Nedenini yaz.', 'Yanlış. Çember eğri çizgiyle sınırlıdır; çokgenin kenarları doğru parçası olmalıdır.'],
   ['İki paralel doğruyu tek bir doğru kesiyor. Çokgen oluşur mu? Açıkla.', 'Oluşmaz. Sınır kapanmaz; kapalı bir şekil oluşması için doğruların ardışık olarak kesişmesi gerekir.'],
+  ["Arda d₁…d₆ doğrularını sırayla çiziyor; her doğru bir öncekini, d₆ da d₁’i kesiyor. Oluşan çokgenin adı nedir? Kaç kenarı, köşesi ve iç açısı vardır?", "Altıgen; 6 kenar, 6 köşe, 6 iç açı."],
  ] },
 
 /* 2 */ { ad: 'Köşegen Köprüsü', kod: 'MAT.5.3.6', konu: 'Çokgenlerin temel elemanları ve özellikleri', renk: '#6a35c9', kr: '#d9b3ff', panel: [
@@ -375,6 +377,8 @@ const BOLUM = [
   { bg: 'b-sari', cap: 'Babaannenin altın kuralı.', say: [['oya', 'Üçgenin iç açıları toplamı hep <b>180°</b> eder.', 'sol'], ['omer', 'İki açı 55° ve 65° ise üçüncü: 180 − (55 + 65) = <b>60°</b>. Hepsi 90°’den küçük: <b>dar açılı</b>!', 'sag']], not: '45°, 45° ve 90° açılı üçgen hem <b>dik açılı</b> hem <b>ikizkenardır</b>.',
     svg: zemin(244, '#e0a35f') + pol([[150, 230], [370, 230], [248, 70]], '#25d6e8') + et(184, 214, '55°', '#fff', 16) + et(330, 214, '65°', '#fff', 16) + et(250, 108, '?', '#ffe14a', 22) + kisi('oya', { x: 62, y: 274, s: .95, r: 'point', yz: 'mutlu' }) },
   { w: 1, bg: 'b-mor', cap: 'Açı makinesi: İki açıyı sen ayarla, üçüncüyü ve üçgenin çeşidini gör.', oyun: 'acilar' },
+  { w: 1, tam: 1, bg: 'b-mor', cap: "Ders notlarından: Adlandırma ve köşegen sayısı.", html: "<div class=\"tw\"><table class=\"tbl\"><tr><th>Çokgen</th><th>Bir köşeden çizilen köşegen</th><th>Toplam köşegen</th></tr><tr><td>Üçgen</td><td>0</td><td>0</td></tr><tr><td>Dörtgen</td><td>1</td><td>2</td></tr><tr><td>Beşgen</td><td>2</td><td>5</td></tr><tr><td>Altıgen</td><td>3</td><td>9</td></tr></table></div>", not: "Bir köşeden, kendisine ve iki komşusuna köşegen çizilemez; bu yüzden bir köşeden çizilen köşegen sayısı <b>kenar sayısının 3 eksiğidir</b>. Köşe harfleri <b>sırayla</b> okunur: ABCDE, CDEAB, AEDCB aynı beşgendir; <b>ACBDE</b> gibi sırayı bozan ad yanlıştır. Bir altıgenin iç açısı 115° ise o köşedeki dış açı 180° − 115° = <b>65°</b>." },
+  { w: 1, tam: 1, bg: 'b-gok', cap: "Ders notlarından: Üçgenlerde incelikler.", html: "<ul style=\"padding:14px 18px 14px 38px;font-size:18px;line-height:1.6\"><li>İkizkenar üçgende <b>eşit kenarları gören açılar</b> eşittir. Eşit kenarların arasındaki açı 40° ise diğerleri (180° − 40°) ÷ 2 = <b>70° ve 70°</b>.</li><li>İki açı 48° ve 67° ise üçüncü 180° − 115° = <b>65°</b>; üçü de 90°’den küçük: dar açılı üçgen.</li><li>Bir üçgende <b>en fazla bir</b> dik açı ya da <b>en fazla bir</b> geniş açı olabilir.</li><li>Dik açılı ikizkenar üçgen <b>olur</b> (90°, 45°, 45°). Dik ya da geniş açılı eşkenar üçgen <b>olmaz</b>; çünkü eşkenarın açıları hep 60°’dir.</li><li>Düzgün değil: dikdörtgen (açılar eşit, kenarlar değil), kenarları eşit ama açıları farklı dörtgen.</li></ul>", not: null },
  ], soru: [
   ['Bir sekizgenin kaç köşesi ve kaç iç açısı vardır?', ['8 köşe, 8 iç açı', '8 köşe, 6 iç açı', '6 köşe, 8 iç açı', '8 köşe, 16 iç açı'], 'Bir çokgende kenar, köşe, iç açı ve dış açı sayıları eşittir.'],
   ['İki açısı 30° ve 40° olan üçgenin üçüncü açısı ve çeşidi nedir?', ['110°, geniş açılı üçgen', '110°, dar açılı üçgen', '70°, dar açılı üçgen', '90°, dik açılı üçgen'], '180 − (30 + 40) = 110°. Bir açısı 90°’den büyük olduğu için geniş açılıdır.'],
@@ -386,6 +390,8 @@ const BOLUM = [
   ['İki açısı 30° ve 40° olan üçgenin üçüncü açısı kaç derecedir? Açılarına göre çeşidi nedir?', '180 − (30 + 40) = 110°; geniş açılı üçgen.'],
   ['“Kare bir düzgün çokgendir.” Doğru mu, yanlış mı?', 'Doğru. Bütün kenarları ve bütün iç açıları eşittir.'],
   ['Dikdörtgen düzgün çokgen midir? Açıkla.', 'Hayır. İç açıları eşittir (90°) fakat kenar uzunlukları eşit değildir.'],
+  ["ABCDEF altıgeninde [AC], [BC], [AD] ve [EF] parçalarından hangileri köşegen, hangileri kenardır? A köşesinden kaç köşegen çizilir?", "[AC] ve [AD] köşegen; [BC] ve [EF] kenar. A köşesinden 3 köşegen çizilir: [AC], [AD], [AE]."],
+  ["Bir altıgenin bütün kenarları 3 cm ise düzgün çokgen olduğunu kesin söyleyebilir miyiz?", "Hayır. Düzgün çokgen için bütün iç açıların da eşit olması gerekir; açılar hakkında bilgi verilmemiştir."],
  ] },
 
 /* 3 */ { ad: 'Pergel Parkı', kod: 'MAT.5.3.7', konu: 'Kesişen çemberlerle üçgen inşası', renk: '#0b7d78', kr: '#6ff0d8', yildiz: 'Bu konu her senaryoda sorulur. Acele etme!', panel: [
@@ -400,6 +406,7 @@ const BOLUM = [
   { bg: 'b-patla', cap: 'Karmakarış’ın sık yapılan hatası.', say: [['kk', 'Yarıçaplar farklıysa üçgen kesin çeşitkenardır!', 'sag'], ['omer', 'Yalnız yarıçaplara bakma! r₁ = 6, r₂ = 4, |AB| = 6 ise kenarlar 6, 4, 6: <b>ikizkenar</b>.', 'sol']],
     svg: cem(130, 180, 84, '#25d6e8') + cem(214, 180, 56, '#ff8fd0') + pol([[130, 180], [214, 180], [195.3, 127.2]], '#ffe14a') + et(160, 142, '6', '#fff', 16) + et(222, 148, '4', '#fff', 16) + et(172, 200, '6', '#fff', 16) + kk({ x: 336, y: 272, s: .66, yz: 'saskin' }) },
   { w: 1, bg: 'b-uzay', cap: 'Pergel sende! Yarıçapları ve merkezler arası uzaklığı değiştir, üçgenin çeşidini izle.', oyun: 'cember' },
+  { w: 1, tam: 1, bg: 'b-yesil', cap: "Ders notlarından: Çember çifti ve üçgen çeşidi.", html: "<div class=\"tw\"><table class=\"tbl\"><tr><th>Çember çifti</th><th>Kenarlar</th><th>Üçgen</th></tr><tr><td>Yarıçaplar eşit, çemberler birbirinin merkezinden geçiyor</td><td>r, r, r</td><td><b>eşkenar</b></td></tr><tr><td>Yarıçaplar eşit, merkezden geçmiyor</td><td>r, r, farklı</td><td><b>ikizkenar</b></td></tr><tr><td>Yarıçaplar farklı, bir çember diğerinin merkezinden geçiyor</td><td>|MN| bir yarıçapa eşit</td><td><b>ikizkenar</b></td></tr><tr><td>Yarıçaplar farklı, merkezler arası uzaklık ikisinden de farklı</td><td>üçü farklı</td><td><b>çeşitkenar</b></td></tr></table></div>", not: "Üçgen oluşması için çemberlerin <b>iki noktada kesişmesi</b> gerekir. Yarıçaplar 2 cm ve 3 cm, merkezler arası 7 cm ise 2 + 3 = 5 cm, 7 cm’ye yetişmez: çemberler birbirine değmez, <b>üçgen oluşmaz</b>. Cevabında çeşidin yanında <b>nedenini</b> de yaz: hangi kenar hangi yarıçapa eşit?" },
  ], soru: [
   ['Yarıçapları 6 cm olan iki çemberin merkezleri arası 8 cm’dir. Merkezler ve kesişim noktasıyla oluşan üçgenin çeşidi nedir?', ['İkizkenar üçgen', 'Eşkenar üçgen', 'Çeşitkenar üçgen', 'Dik açılı üçgen'], 'Kenarlar 6, 6 ve 8 cm’dir. İki kenar eşit olduğu için ikizkenardır.'],
   ['r₁ = 5 cm, r₂ = 7 cm ve |AB| = 5 cm ise üçgenin çeşidi nedir?', ['İkizkenar üçgen', 'Çeşitkenar üçgen', 'Eşkenar üçgen', 'Üçgen oluşmaz'], 'Kenarlar 5, 7 ve 5 cm’dir. Yarıçaplar farklı olsa da merkezler arası uzaklık yarıçaplardan birine eşittir.'],
@@ -410,6 +417,9 @@ const BOLUM = [
   ['Yarıçapları 6 cm olan iki çemberin merkezleri arası 8 cm’dir. Merkezler ve kesişim noktasıyla oluşan üçgenin çeşidi nedir?', 'İkizkenar üçgen (kenarlar 6, 6, 8).'],
   ['r₁ = 5 cm, r₂ = 7 cm, |AB| = 5 cm ise üçgenin çeşidi nedir?', 'İkizkenar üçgen (kenarlar 5, 7, 5).'],
   ['Bu üçgenlerin kenar uzunluklarını cetvelle ölçmeden nasıl bilebiliyoruz?', 'C noktası iki çemberin de üzerindedir. Bu yüzden |AC| birinci çemberin, |BC| ikinci çemberin yarıçapına eşittir. |AB| de merkezler arası uzaklıktır.'],
+  ["A ve B noktalarındaki iki fıskiye, yarıçapı 8 m olan çember biçiminde alan suluyor; |AB| = 8 m. Sulama sınırlarının kesiştiği T noktasına fidan dikiliyor. a) Fidanın A ve B’ye uzaklığı kaç metredir? b) ABT hangi üçgendir? c) B, A’dan 10 m uzağa taşınırsa?", "a) |AT| = |BT| = 8 m; çemberin üzerindeki her nokta merkeze yarıçap kadar uzaktır. b) Kenarlar 8, 8, 8 m: eşkenar üçgen; her iç açısı 60°. c) Kenarlar 8, 8, 10 m: ikizkenar üçgen."],
+  ["Kenarları 2 cm, 3 cm ve 7 cm olan bir üçgen kesişen çemberlerle inşa edilebilir mi?", "Edilemez. Merkezler arası 7 cm, yarıçaplar 2 cm ve 3 cm olur; 2 + 3 = 5 cm, 7 cm’ye yetişmez. Çemberler kesişmediği için üçgen oluşmaz."],
+  ["K merkezli çemberin yarıçapı 6 cm, L merkezli çemberin yarıçapı 4 cm ve |KL| = 6 cm. Kesişim noktalarından biri T ise KLT hangi üçgendir?", "|KT| = 6 cm, |LT| = 4 cm, |KL| = 6 cm. İki kenar eşit: ikizkenar üçgen."],
  ] },
 
 /* 4 */ { ad: 'Milyarlar Bankası', kod: 'MAT.5.1.1', konu: 'Çok basamaklı doğal sayılar', renk: '#c22531', kr: '#ff9a9a', yildiz: 'Dört senaryoda 2 soru geliyor. Okunuşları sesli çalış!', panel: [
@@ -424,6 +434,7 @@ const BOLUM = [
   { bg: 'b-mor', cap: 'En büyük, en küçük.', say: [['oya', '9 basamaklı en büyük doğal sayı <b>999 999 999</b>.', 'sol'], ['omer', 'Rakamları farklı 7 basamaklı en küçük doğal sayı <b>1 023 456</b>. Başa 0 yazamam, o yüzden 1 ile başlıyor!', 'sag']], not: '403 070 008 sayısında 7 rakamı <b>on binler</b> basamağındadır; basamak değeri 70 000’dir.',
     svg: kristal(200, 190, 1.5, '#ff9a9a') + fx(200, 112, '999 999 999', 34, '#ffe14a', -4) },
   { w: 1, bg: 'b-seftali', cap: 'Sayı okuma makinesi: Bir sayı yaz ya da rastgele seç. Rakamlara dokun, basamak değerini gör.', oyun: 'sayi' },
+  { w: 1, tam: 1, bg: 'b-pembe', cap: "Ders notlarından: En büyük ve en küçük sayı.", html: "<ul style=\"padding:14px 18px 14px 38px;font-size:18px;line-height:1.6\"><li>3, 0, 7, 5, 1, 9 rakamlarını birer kez kullanarak: <b>en büyük</b> için büyükten küçüğe diz → 975 310.</li><li><b>En küçük</b> için küçükten büyüğe diz; ama <b>0 başa gelemez</b>. En küçük sıfır olmayan rakam başa, 0 ikinci sıraya → 103 579.</li><li>45 600 312 ile 45 060 999: ikisi de 8 basamaklı; ilk fark yüz binler basamağında (6 ile 0) → 45 600 312 &gt; 45 060 999.</li><li>Basamak değeri sorulunca rakamın sağına bulunduğu basamağa kadar sıfır ekle: on milyonlardaki 8 → 80 000 000.</li><li>1 000 “bin” diye okunur, “bir bin” denmez; ama 1 000 000 “bir milyon”, 1 000 000 000 “bir milyar”.</li></ul>", not: null },
  ], soru: [
   ['“On iki milyar yedi yüz milyon” sayısının rakamla yazılışı hangisidir?', ['12 700 000 000', '12 000 700 000', '1 270 000 000', '12 700 000'], 'Milyarlar bölüğü 12, milyonlar bölüğü 700; binler ve birler bölüğü 000.'],
   ['58 304 120 sayısında 3 rakamının basamak değeri kaçtır?', ['300 000', '30 000', '3 000 000', '3'], '3 rakamı yüz binler basamağındadır: 300 000.'],
@@ -435,6 +446,9 @@ const BOLUM = [
   ['58 304 120 sayısında 3 rakamının basamak değeri kaçtır?', '300 000 (yüz binler basamağı).'],
   ['7 358 902 sayısını çözümle.', '7 × 1 000 000 + 3 × 100 000 + 5 × 10 000 + 8 × 1000 + 9 × 100 + 2 × 1'],
   ['“On iki milyon beş yüz altı” sayısını rakamla yaz. Hangi bölük okunmamıştır?', '12 000 506. Binler bölüğü sıfır olduğu için okunmamıştır.'],
+  ["Bir kasanın şifresi 4, 0, 7, 1, 8, 3, 6, 2, 5 rakamlarının her biri bir kez kullanılarak yazılan dokuz basamaklı bir sayıdır. En büyük ve en küçük şifreyi bul.", "En büyük: 876 543 210. En küçük: 102 345 678 (0 başa yazılamaz; en küçük sıfırdan farklı rakam 1 başa, 0 ikinci basamağa)."],
+  ["“İki milyar dört yüz bin seksen” sayısını rakamla yaz. Kaç basamaklıdır, kaç tane 0 vardır? 1 milyon eklenirse hangi sayı olur?", "2 000 400 080; 10 basamaklı, 7 tane 0 var. 1 milyon eklenince 2 001 400 080: iki milyar bir milyon dört yüz bin seksen."],
+  ["12 480 305, 12 408 530, 9 987 650 ve 12 480 350 sayılarını büyükten küçüğe sırala.", "12 480 350 > 12 480 305 > 12 408 530 > 9 987 650. (9 987 650 yedi basamaklıdır; basamak sayısı az olan küçüktür.)"],
  ] },
 
 /* 5 */ { ad: 'Problem Çarşısı', kod: 'MAT.5.1.2', konu: 'Doğal sayılarla problem çözme', renk: '#a8650a', kr: '#ffc46b', yildiz: 'Her senaryoda 2 soru. En çok soru bu bölümden!', panel: [
@@ -453,6 +467,7 @@ const BOLUM = [
   { w: 1, bg: 'b-mor', cap: 'Aynı bölme, iki farklı soru!', say: [['azra', '95 öğrenci, her biri en çok 12 kişi alan araçlara binecek. 95 = 7 × 12 + 11.', 'sol'], ['omer', '“Kaç araç <b>tam dolar</b>?” diye sorarsa 7. “Herkesi taşımak için <b>en az</b> kaç araç?” diye sorarsa 8!', 'sag']], not: 'Kitap ayracı örneği: 18 kutuda 24’er ayraç var, 72’si sergiye ayrılıyor, kalan 12 sınıfa eşit paylaştırılıyor. 18 × 24 = 432; 432 − 72 = 360; 360 ÷ 12 = <b>30</b>. Kontrol: 12 × 30 + 72 = 432.',
     svg: [0, 1, 2, 3, 4, 5, 6, 7].map(i => g(48 + (i % 4) * 100, 80 + Math.floor(i / 4) * 110, .8, rc(-50, -34, 100, 50, i === 7 ? '#ff8fd0' : '#ffd21f', 10) + ci(-28, 18, 11, '#2b2140') + ci(28, 18, 11, '#2b2140') + tx(0, 0, i === 7 ? '11' : '12', 24))).join('') + et(200, 250, '7 dolu araç + 11 kişilik 1 araç', '#fff', 16) },
   { w: 1, bg: 'b-turuncu', cap: 'Adım adım problem atölyesi: Her adımda doğru işlemi sen seç.', oyun: 'problem' },
+  { w: 1, tam: 1, bg: 'b-turuncu', cap: "Ders notlarından: İfadeden işleme ve zaman problemleri.", html: "<div class=\"tw\"><table class=\"tbl\"><tr><th>Problemdeki ifade</th><th>Genellikle gereken işlem</th></tr><tr><td>toplam, hepsi, birlikte, artarsa</td><td>toplama</td></tr><tr><td>kalan, fark, eksik, ne kadar fazla</td><td>çıkarma</td></tr><tr><td>her biri … tane ise toplam, katı</td><td>çarpma</td></tr><tr><td>eşit paylaştırma, kaçar tane, kaç grup</td><td>bölme</td></tr></table></div>", not: "<b>Adımlar:</b> verilenleri ve isteneni ayır → tablo ya da şemayla göster, işlemleri seç → sonucu tahmin et, işlemleri yap → sonucu kontrol et. <b>Zaman:</b> 1 saat = 60 dakika, 1 gün = 24 saat. Film 19.45’te başlıyor, 1 saat 50 dakika sürüyor: 19.45 + 1 saat = 20.45; + 15 dk = 21.00; kalan 35 dk → <b>21.35</b>. Cevabı mutlaka <b>birimiyle</b> yaz." },
  ], soru: [
   ['Bir kitapçı 36 kutu kitap aldı. Her kutuda 24 kitap var. Kitapların 280’ini sattıysa kaç kitabı kalmıştır?', ['584', '864', '1144', '340'], '36 × 24 = 864; 864 − 280 = 584 kitap.'],
   ['120 − 4 × (15 + 5) işleminin sonucu kaçtır?', ['40', '2320', '60', '100'], 'Önce parantez (20), sonra çarpma (80), en son çıkarma: 120 − 80 = 40.'],
@@ -464,6 +479,10 @@ const BOLUM = [
   ['16 paketin her birinde 28 bilet var. 64 bilet ayrılıyor. Kalan biletler 8 masaya eşit dağıtıldığına göre bir masaya kaç bilet verilir?', '16 × 28 = 448. 448 − 64 = 384. 384 ÷ 8 = 48 bilet.'],
   ['Bir okulda 18 sınıf ve her sınıfta 28 öğrenci vardır. Geziye öğrencilerin 145’i katılmamıştır. 45 kişilik otobüslerle kaç otobüs gerekir?', '18 × 28 = 504; 504 − 145 = 359; 359 ÷ 45 = 7, kalan 44. Kalan öğrenciler için de otobüs gerekir: 8 otobüs.'],
   ['Problem çözmenin dört adımını sırasıyla yaz.', 'Anla, plan yap, uygula, kontrol et.'],
+  ["Bir yardım tırı en fazla 12 000 kg taşıyabiliyor. Tıra her biri 25 kg olan 180 çuval un ve her biri 40 kg olan 95 koli konserve yüklendi. Her biri 15 kg olan su paketlerinden en fazla kaç tane daha yüklenebilir?", "Un: 180 × 25 = 4 500 kg. Konserve: 95 × 40 = 3 800 kg. Toplam 8 300 kg. Kalan: 12 000 − 8 300 = 3 700 kg. 3 700 ÷ 15 → bölüm 246, kalan 10. En fazla 246 paket (247 paket 3 705 kg eder, kapasiteyi aşar)."],
+  ["Bisiklet kiralama: ilk saat 60 TL, sonraki her saat 35 TL, günlük sınırsız kart 250 TL. a) 4 saat kaç TL? b) En az kaç saat kiralayan için günlük kart daha ucuz olur?", "a) 60 + 3 × 35 = 165 TL. b) 6 saat: 235 TL; 7 saat: 270 TL. En az 7 saat kiralayan için 250 TL’lik kart daha ucuzdur."],
+  ["Bir köyün deposunda 18 000 litre su var. 45 evin her biri günde 120 litre su kullanıyor. Depoya her gün 2 400 litre su pompalanırsa su kaç günde biter?", "Günlük kullanım: 45 × 120 = 5 400 litre. Günlük azalma: 5 400 − 2 400 = 3 000 litre. 18 000 ÷ 3 000 = 6 gün."],
+  ["348, 297 ve 415 kitap toplandı; hedef 1 500 kitap. Kitaplar 24’erlik raflara dizilirse bütün kitaplar için en az kaç raf gerekir? Eksik kitaplar 8 haftada eşit toplanırsa haftada kaç kitap?", "Toplam 1 060 kitap; eksik 440. 1 060 ÷ 24 → bölüm 44, kalan 4: en az 45 raf. 440 ÷ 8 = 55 kitap."],
  ] },
 
 /* 6 */ { ad: 'Çit Bahçesi', kod: 'MAT.5.4.1', konu: 'Dikdörtgenin çevre uzunluğu ve kenar uzunlukları', renk: '#1d7d3f', kr: '#9bf07a', panel: [
@@ -477,6 +496,7 @@ const BOLUM = [
   { w: 1, bg: 'b-seftali', cap: 'Bahçe bilmecesi.', say: [['merve', 'Çevresi 36 m olan dikdörtgen bahçenin uzun kenarı, kısa kenarının <b>2 katı</b>. Kenarlar kaç metre?', 'sol'], ['omer', 'Uzun + kısa = 18. Kısa kenar 1 parça, uzun kenar 2 parça: 3 parça = 18, bir parça 6. Kısa <b>6 m</b>, uzun <b>12 m</b>!', 'sag']], not: 'Kontrol: 2 × (12 + 6) = 36 m.',
     svg: zemin(250, '#7fce4a') + rc(70, 90, 240, 120, '#9bf07a', 0, 5) + cz('M190,90V210', INK, 3, 'stroke-dasharray="8 6"') + et(130, 76, '6 m', '#fff', 15) + et(250, 76, '6 m', '#fff', 15) + et(346, 150, '6 m', '#fff', 15) + et(190, 232, 'uzun kenar 12 m', '#ffe14a', 16) },
   { w: 1, bg: 'b-yesil', cap: 'Çit makinesi: Çevreyi seç, kısa kenarı değiştir. Çevre aynı kalırken alan nasıl değişiyor?', oyun: 'cevre' },
+  { w: 1, tam: 1, bg: 'b-yesil', cap: "Ders notlarından: Kare, özel bir dikdörtgendir.", html: "<ul style=\"padding:14px 18px 14px 38px;font-size:18px;line-height:1.6\"><li>İki ardışık kenarın toplamı = çevre ÷ 2. Çevre 18 cm ise toplam 9: 1-8, 2-7, 3-6, 4-5 → <b>4 farklı</b> dikdörtgen.</li><li>Çevre 28 cm, uzun kenar kısadan 4 cm fazla: toplam 14 → 5 ve 9 (9 − 5 = 4). Kontrol: 2 × (5 + 9) = 28.</li><li><b>Kare</b>, bütün kenarları eşit olan özel bir dikdörtgendir. Aynı çevreye sahip birçok dikdörtgen olabilir ama <b>tek bir kare</b> vardır: Ç = 20 cm ise kenar 20 ÷ 4 = 5 cm.</li><li>Kenarlar doğal sayı olacaksa kare için çevre <b>4’e tam bölünmeli</b>; dikdörtgenin çevresi her zaman <b>çift sayıdır</b>.</li><li>Uzun kenar 3 cm kısaltılıp kısa kenar 3 cm uzatılırsa çevre <b>değişmez</b>.</li></ul>", not: null },
  ], soru: [
   ['Çevresi 24 cm olan, kenar uzunlukları doğal sayı olan kaç farklı dikdörtgen çizilebilir?', ['6', '12', '5', '11'], 'Uzun + kısa = 12: (11,1), (10,2), (9,3), (8,4), (7,5), (6,6). Altı dikdörtgen; biri kare.'],
   ['Kısa kenarı 7 cm, çevresi 40 cm olan dikdörtgenin uzun kenarı kaç cm’dir?', ['13 cm', '33 cm', '26 cm', '20 cm'], 'Çevrenin yarısı 20. 20 − 7 = 13 cm.'],
@@ -486,6 +506,7 @@ const BOLUM = [
   ['Çevresi 24 cm olan, kenar uzunlukları doğal sayı olan kaç farklı dikdörtgen çizilebilir?', 'Uzun + kısa = 12 → (11,1), (10,2), (9,3), (8,4), (7,5), (6,6): 6 farklı dikdörtgen (biri kare).'],
   ['Kısa kenarı 7 cm, çevresi 40 cm olan dikdörtgenin uzun kenarı kaç cm’dir?', '13 cm. (40 ÷ 2 = 20; 20 − 7 = 13)'],
   ['Çevresi 22 cm olan, kenarları doğal sayı olan dikdörtgenlerin kenar çiftlerini yaz.', 'Komşu kenarların toplamı 11: (1, 10), (2, 9), (3, 8), (4, 7), (5, 6).'],
+  ["Kerem 30 m telin tamamını kullanarak dikdörtgen bir kümes çevirecek; kenarlar metre cinsinden doğal sayı. Kaç farklı dikdörtgen vardır? Kare oluşturabilir mi?", "Ardışık kenarlar toplamı 15 m: 1-14, 2-13, 3-12, 4-11, 5-10, 6-9, 7-8 → 7 farklı dikdörtgen. Kare olmaz: 30, 4’e tam bölünmez (kenar 7,5 m olur)."],
  ] },
 
 /* 7 */ { ad: 'Parke Atölyesi', kod: 'MAT.5.4.2', konu: 'Dikdörtgenin alanı', renk: '#b3206f', kr: '#ff8fd0', panel: [
@@ -502,6 +523,7 @@ const BOLUM = [
   { bg: 'b-seftali', cap: 'Gerçek hayat: parke hesabı.', say: [['atakan', 'Kenarları 12 m ve 8 m olan oda, 1 m²’si 450 TL olan parkeyle kaplanacak.', 'sol'], ['omer', 'Alan = 12 × 8 = 96 m². 96 × 450 = <b>43 200 TL</b>!', 'sag']],
     svg: oda + izg(110, 150, 12, 8, 13, '#b8692e') + et(188, 136, '12 m', '#fff', 15) + et(296, 202, '8 m', '#fff', 15) },
   { w: 1, bg: 'b-pembe', cap: 'Parke makinesi: Sütun ve satır sayısını değiştir, alanı ve çevreyi karşılaştır.', oyun: 'alan' },
+  { w: 1, tam: 1, bg: 'b-pembe', cap: "Ders notlarından: Aynı çevre, farklı alan.", html: "<div class=\"tw\"><table class=\"tbl\"><tr><th>Çevresi 20 cm olan dikdörtgen</th><th>Alan</th></tr><tr><td>1 cm × 9 cm</td><td>9 cm²</td></tr><tr><td>2 cm × 8 cm</td><td>16 cm²</td></tr><tr><td>3 cm × 7 cm</td><td>21 cm²</td></tr><tr><td>4 cm × 6 cm</td><td>24 cm²</td></tr><tr><td>5 cm × 5 cm (kare)</td><td>25 cm²</td></tr></table></div>", not: "Alanı 36 cm² olanlar: 1×36 (Ç 74), 2×18 (Ç 40), 3×12 (Ç 30), 4×9 (Ç 26), 6×6 (Ç 24). Kenarlar birbirine <b>yaklaştıkça</b> aynı alanda çevre küçülür, aynı çevrede alan büyür. <b>Birim kare:</b> kenarı 1 birim olan kare; 7 sütun ve 4 satır → 28 birim kare. <b>Çevre</b>: çerçeve, çit, şerit, süpürgelik (cm, m). <b>Alan</b>: halı, parke, boya (cm², m²). 5 m × 4 m odaya metrekaresi 350 TL parke: 20 × 350 = <b>7 000 TL</b>." },
  ], soru: [
   ['Alanı 36 cm² olan, kenarları doğal sayı olan dikdörtgenlerden biri hangisidir?', ['4 cm ve 9 cm', '6 cm ve 12 cm', '9 cm ve 9 cm', '10 cm ve 8 cm'], '36 = 1 × 36 = 2 × 18 = 3 × 12 = 4 × 9 = 6 × 6.'],
   ['“Çevre uzunlukları eşit olan dikdörtgenlerin alanları da her zaman eşittir.” Bu cümle için hangisi doğrudur?', ['Yanlıştır; 9’a 1 ile 5’e 5 aynı çevreye ama farklı alana sahiptir', 'Doğrudur; çevre eşitse alan da her zaman eşit olur', 'Yanlıştır; çevresi eşit iki dikdörtgen hiç çizilemez', 'Doğrudur; alan ile çevre aynı birimle ölçülür'], 'Çevresi 20 cm olan 9 × 1’lik dikdörtgenin alanı 9 cm², 5 × 5’lik karenin alanı 25 cm²’dir.'],
@@ -511,6 +533,7 @@ const BOLUM = [
   ['Alanı 36 cm² olan, kenarları doğal sayı olan dikdörtgenlerin kenar uzunluklarını yaz.', '1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6'],
   ['“Çevre uzunlukları eşit olan dikdörtgenlerin alanları da her zaman eşittir.” Doğru mu, yanlış mı? Bir örnekle açıkla.', 'Yanlış. Örnek: 9 cm × 1 cm ve 5 cm × 5 cm dikdörtgenlerin çevresi 20 cm’dir; alanları 9 cm² ve 25 cm²’dir.'],
   ['Kenarları 12 m ve 8 m olan bir odanın tabanı, 1 m²’si 450 TL olan parkeyle kaplanacaktır. Kaç TL ödenir?', 'Alan = 12 × 8 = 96 m². 96 × 450 = 43 200 TL.'],
+  ["Bir oyun alanı kenarı 1 m olan karolarla 8 satır ve her satırda 6 karo olacak biçimde döşenmiştir. Alanı kaç m²’dir? Aynı alanlı dikdörtgenlerden hangisinin çevresi en küçüktür?", "Alan 8 × 6 = 48 m². Aynı alanlılar: 1×48, 2×24, 3×16, 4×12, 6×8. Çevresi en küçük olan 6 m × 8 m: 2 × (6 + 8) = 28 m."],
  ] },
 ];
 
