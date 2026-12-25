@@ -712,7 +712,7 @@ const kar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j 
 function havuz() {
   const P = [], gor = new Set();
   const ekle = (q, s, a) => { if (!q || !s || s.length < 4) return; const k = q + '|' + s[0]; if (gor.has(k)) return; if (s.some(x => duz(x).length > 48)) return; gor.add(k); P.push({ q, s: s.map(duz), a: a || '' }); };
-  BOLUM.forEach(b => { (b.soru || []).forEach(x => ekle(x[0], x[1], x[2])); (b.panel || []).forEach(p => (p.test || []).forEach(x => ekle(x[0], x[1], x[2]))); });
+  BOLUM.forEach(b => { (b.soru || []).forEach(x => ekle(x[0], x[1], x[2])); (b.panel || []).forEach(p => (p.test || []).forEach(x => ekle(`<small>${duz(p.cap || '').replace(/^[^:]*:\s*/, '')}</small><br>${x[0]}`, x[1], x[2]))); });
   PROVA.forEach(x => ekle(x[1], x[2], x[3]));
   return P;
 }
@@ -749,7 +749,7 @@ const dist = (x1, y1, x2, y2) => Math.hypot(x1 - x2, y1 - y2);
 
 /* 1) PENALTI: köşeyi seç, güç çubuğunu yeşilde durdur */
 function penalti(A) {
-  const Z = [[108, 148], [292, 148], [108, 238], [292, 238]];
+  const Z = [[100, 148], [300, 148], [94, 248], [306, 248]];
   let hedef, faz, guc, yon, top_, kal, t, sonuc;
   return {
     bilgi: 'Doğru cevabın olduğu köşeye dokun. Sonra güç çubuğu yeşildeyken tekrar dokun!',
