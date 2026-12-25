@@ -125,6 +125,7 @@ details>p{white-space:pre-line}
 .tw{padding:16px;overflow-x:auto}.kon .tw{padding:0}.tbl{width:100%;border-collapse:collapse;background:#fff}.tbl td,.tbl th{border:3px solid var(--k);padding:7px 10px;text-align:center}.tbl th{background:var(--sari)}.tbl td:first-child{text-align:left}.bol td,.bol td:first-child{text-align:center;padding:5px 3px}.bol small{font-size:13px;line-height:1.1;display:block}.bol th i{font-style:normal}.rk td{font:700 26px/1.2 'Balsamiq Sans',sans-serif}.rk button{min-height:46px;min-width:34px;padding:4px 6px;font-size:24px;box-shadow:none}
 .guc h4{margin-bottom:4px}.kon label{display:block;margin-top:6px}input[type=text]{font:700 22px/1.2 'Balsamiq Sans',sans-serif;color:var(--k);border:3px solid var(--k);border-radius:10px;padding:8px 12px;min-height:46px;min-width:0;background:#fff}
 @media(max-width:600px){.bol small{font-size:13px;writing-mode:vertical-rl;margin:auto}.rk td{font-size:19px}.bol{table-layout:fixed}.bol td,.bol td:first-child,.bol th{padding:4px 1px}.bol th{font-size:12px;overflow:hidden}.bol th i{display:none}.rk button{min-width:0;width:100%;padding:6px 0;font-size:18px;border-width:2px;border-radius:6px}}
+.oy{display:grid;gap:12px}.oyb{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px}.oys{font-size:19px}.oys svg{display:block;width:min(100%,380px);margin:auto}.oyk{background:var(--sari);border:4px solid var(--k);padding:16px;margin:0;font-size:clamp(20px,3.2vw,27px);text-align:center;font-weight:700}.oyk b{color:#b3122b}.oysec button{flex:1 1 130px;font-size:19px;min-height:56px}.oysec.rakam{gap:4px;flex-wrap:nowrap}.oysec.rakam button{flex:1 1 0;min-width:0;max-width:52px;min-height:56px;font-size:clamp(18px,5vw,26px);padding:4px 0}.oy .dg,.oy .dg:hover{background:#8df07a}.oy .yn,.oy .yn:hover{background:#ffb3b3}.oy button:disabled{color:var(--k);cursor:default}.esl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.esl>div{display:grid;gap:8px;align-content:start}.esl button{text-align:left;min-height:60px}.oy.odul{border:4px solid var(--k);padding:16px}
 .stk{width:100%;border-collapse:collapse;font-size:15.5px}.stk td,.stk th{border-bottom:2px solid #ddd6ea;padding:6px 4px;text-align:left;vertical-align:top}
 </style>
 <script>
@@ -582,6 +583,37 @@ DERS.ozet = [
 
 </script>
 <script>
+// Oyun motoru: seçenekli turlar (tur) ve eşleştirme (esle). bitti(puan) rekor kırıldıysa true döner.
+const Motor = (() => {
+  const kar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const son = (k, bas, alt, rekor) => { k.innerHTML = `<div class="oy odul" role="status"><h3>${bas}</h3><p>${alt}${rekor ? ' <b>Yeni rekor!</b>' : ''}</p><p><button data-yeniden class="dev">Tekrar oyna</button></p></div>`; };
+  function tur(k, o, bitti) { let i, puan, seri, enSeri, dog, r;
+    const ciz = () => { if (i >= o.n) return son(k, `${o.n} soruda ${dog} doğru · ${puan} puan`, `En uzun doğru serin: ${enSeri}.`, bitti(puan));
+      r = o.uret(i); const S = r.sec.map((a, j) => [a, j]), L = r.karistir === false ? S : kar(S);
+      k.innerHTML = `<div class="oy"><div class="oyb"><b>${i + 1} / ${o.n}</b><span>Puan: <b id="oyP">${puan}</b></span><span>Seri: <b>${seri}</b></span></div><div class="oys">${r.soru}</div><div class="sec oysec ${r.sinif || ''}">${L.map(([a, j]) => `<button data-x="${j}" style="${r.ara && r.ara.includes(j) ? 'margin-left:10px' : ''}">${a}</button>`).join('')}</div><p class="ac" role="status">${r.ipucu || 'Seçimini yap!'}</p></div>`; };
+    const bas = () => { i = puan = seri = enSeri = dog = 0; ciz(); };
+    k.onclick = e => { if (e.target.closest('[data-yeniden]')) return bas(); if (e.target.closest('[data-sonraki]')) { i++; return ciz(); } const b = e.target.closest('[data-x]'); if (!b || b.disabled) return;
+      const d = +b.dataset.x === r.dogru; if (d) { puan += 10 + Math.min(seri, 5) * 2; seri++; dog++; enSeri = Math.max(enSeri, seri); } else seri = 0;
+      k.querySelectorAll('[data-x]').forEach(x => { x.disabled = true; if (+x.dataset.x === r.dogru) x.classList.add('dg'); }); if (!d) b.classList.add('yn');
+      k.querySelector('.ac').innerHTML = `<b>${d ? 'Doğru!' : 'Olmadı, şimdi öğrendin:'}</b> ${r.acik}`; k.querySelector('#oyP').textContent = puan;
+      k.querySelector('.oy').insertAdjacentHTML('beforeend', `<p style="margin:0"><button data-sonraki class="dev">${i < o.n - 1 ? 'Sonraki' : 'Sonucu gör'}</button></p>`); };
+    bas(); }
+  function esle(k, P, n, bitti) { let sec, hata, kalan;
+    const dur = t => k.querySelector('.ac').innerHTML = t;
+    const kur = () => { const S = kar(P).slice(0, n); sec = null; hata = 0; kalan = n;
+      k.innerHTML = `<div class="oy"><div class="oyb"><span>Kalan çift: <b id="oyK2">${n}</b></span><span>Hata: <b id="oyH">0</b></span></div><div class="esl"><div>${kar(S.map((p, i) => [p[0], i])).map(([t, i]) => `<button data-l="${i}">${t}</button>`).join('')}</div><div>${kar(S.map((p, i) => [p[1], i])).map(([t, i]) => `<button data-r="${i}">${t}</button>`).join('')}</div></div><p class="ac" role="status">Soldan bir kart seç, sonra sağdaki eşine dokun.</p></div>`; };
+    k.onclick = e => { if (e.target.closest('[data-yeniden]')) return kur(); const l = e.target.closest('[data-l]'), r = e.target.closest('[data-r]');
+      if (l && !l.disabled) { k.querySelectorAll('[data-l]').forEach(x => x.classList.remove('on')); l.classList.add('on'); sec = l; dur('Şimdi sağdaki eşine dokun.'); }
+      else if (r && !r.disabled && !sec) dur('Önce soldan bir kart seç.');
+      else if (r && !r.disabled) { if (r.dataset.r === sec.dataset.l) { [r, sec].forEach(x => { x.disabled = true; x.classList.remove('on'); x.classList.add('dg'); }); sec = null; kalan--; k.querySelector('#oyK2').textContent = kalan; dur('<b>Eşleşti!</b>');
+          if (!kalan) { const p = Math.max(10, 60 - hata * 5); son(k, `Hepsi eşleşti · ${p} puan`, hata ? `${hata} hata yaptın.` : 'Hiç hata yapmadın!', bitti(p)); } }
+        else { hata++; k.querySelector('#oyH').textContent = hata; r.classList.add('yn'); setTimeout(() => r.classList.remove('yn'), 700); dur('<b>Bu ikisi eş değil.</b> Bir daha düşün.'); } } };
+    kur(); }
+  return { tur, esle, kar };
+})();
+
+</script>
+<script>
 {
 const $ = (q, k = document) => k.querySelector(q), $$ = (q, k = document) => [...k.querySelectorAll(q)];
 const AN = DERS.an, N = BOLUM.length;
@@ -700,13 +732,13 @@ function sorular(kok, liste, tek, bit) { let dog = 0, cev = 0; const yanlis = []
 
 /* ---------- Sayfalar ---------- */
 const ana = $('#ana'), kac = () => BOLUM.filter((b, i) => kayit['b' + (i + 1)]).length;
-function nav(h) { $('#nav').innerHTML = `<a href="../">Tüm dersler</a><a href="#kapak" class="${h === 'kapak' ? 'on' : ''}">Kapak</a>` + BOLUM.map((b, i) => `<a href="#bolum-${i + 1}" class="${h === 'bolum-' + (i + 1) ? 'on' : ''} ${kayit['b' + (i + 1)] ? 'kz' : ''}" aria-label="Bölüm ${i + 1}: ${b.ad}">${i + 1}<svg viewBox="22 8 56 94" aria-hidden="true">${kristal(50, 58, .9, b.kr)}</svg></a>`).join('') + `<a href="#prova" class="${h === 'prova' ? 'on' : ''}">Büyük prova</a><a href="#otuz-soru" class="${h === 'otuz-soru' ? 'on' : ''}">${ACIK.length} açık uçlu soru</a><a href="#ozet" class="${h === 'ozet' ? 'on' : ''}">Süper özet</a>`;
+function nav(h) { $('#nav').innerHTML = `<a href="../">Tüm dersler</a><a href="#kapak" class="${h === 'kapak' ? 'on' : ''}">Kapak</a>` + BOLUM.map((b, i) => `<a href="#bolum-${i + 1}" class="${h === 'bolum-' + (i + 1) ? 'on' : ''} ${kayit['b' + (i + 1)] ? 'kz' : ''}" aria-label="Bölüm ${i + 1}: ${b.ad}">${i + 1}<svg viewBox="22 8 56 94" aria-hidden="true">${kristal(50, 58, .9, b.kr)}</svg></a>`).join('') + `<a href="#prova" class="${h === 'prova' ? 'on' : ''}">Büyük prova</a><a href="#oyunlar" class="${h === 'oyunlar' ? 'on' : ''}">Oyunlar</a><a href="#otuz-soru" class="${h === 'otuz-soru' ? 'on' : ''}">${ACIK.length} açık uçlu soru</a><a href="#ozet" class="${h === 'ozet' ? 'on' : ''}">Süper özet</a>`;
   const o = $('#nav .on'); if (o) $('#nav').scrollLeft = o.offsetLeft - 90; }
 const renk = (r, k) => { document.body.style.setProperty('--bol', r); document.body.style.setProperty('--kr', k || '#ffd21f'); };
 
 function kapak() { renk(DERS.renk);
   ana.innerHTML = `<header class="kapak"><svg viewBox="0 0 1000 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${DERS.kapak()}</svg><div class="bas"><h1>${DERS.ad}</h1></div><div class="git"><p>${DERS.alt}</p><br><button class="dev" id="bas">Maceraya başla</button></div></header>
-  <div class="ic"><h2 class="beyaz" id="hik">Her şey böyle başladı</h2><div class="sayfa">${paneller(PROLOG)}</div><h2 class="beyaz">Kristal haritası: ${kac()} / ${N}</h2><div class="harita">${BOLUM.map((b, i) => `<a href="#bolum-${i + 1}">${mini(kayit['b' + (i + 1)] ? b.kr : '#d9d5e3')}<h4>${i + 1}. ${b.ad}</h4><span>${b.konu}</span></a>`).join('')}<a href="#prova">${bas('kk')}<h4>Büyük prova</h4><span>${N} bölümden ${PROVA.length} soru</span></a><a href="#otuz-soru">${bas('merve')}<h4>${ACIK.length} açık uçlu soru</h4><span>Yazılı tarzında, örnek cevaplı</span></a><a href="#ozet">${bas('dede')}<h4>Süper özet</h4><span>Son gün tekrarı için</span></a></div></div>`;
+  <div class="ic"><h2 class="beyaz" id="hik">Her şey böyle başladı</h2><div class="sayfa">${paneller(PROLOG)}</div><h2 class="beyaz">Kristal haritası: ${kac()} / ${N}</h2><div class="harita">${BOLUM.map((b, i) => `<a href="#bolum-${i + 1}">${mini(kayit['b' + (i + 1)] ? b.kr : '#d9d5e3')}<h4>${i + 1}. ${b.ad}</h4><span>${b.konu}</span></a>`).join('')}<a href="#prova">${bas('kk')}<h4>Büyük prova</h4><span>${N} bölümden ${PROVA.length} soru</span></a><a href="#otuz-soru">${bas('merve')}<h4>${ACIK.length} açık uçlu soru</h4><span>Yazılı tarzında, örnek cevaplı</span></a><a href="#oyunlar">${bas('azra', 'goz')}<h4>Oyunlar</h4><span>Beş etkileşimli öğretici oyun</span></a><a href="#ozet">${bas('dede')}<h4>Süper özet</h4><span>Son gün tekrarı için</span></a></div></div>`;
   $('#bas').onclick = () => $('#hik').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 
 function bolum(n) { const b = BOLUM[n - 1]; renk(b.renk, b.kr);
@@ -729,8 +761,48 @@ function acik() { renk('#1f63c9');
 function ozet() { renk('#0b7d78'); const mx = Math.max(...DERS.sr);
   ana.innerHTML = `<div class="ic"><header class="bb"><h2>Süper özet</h2><p>Sınavdan önceki akşam 10 dakikalık tekrar.</p></header><section class="kutu"><h3>Zamanını nereye ayırmalı?</h3><p>Beş ortak yazılı senaryosundaki toplam ${DERS.toplam} sorunun bölümlere dağılımı:</p><div class="oran">${BOLUM.map((b, i) => `<span>${i + 1}. ${DERS.srAd[i]}</span><div class="bar"><i style="width:${DERS.sr[i] / mx * 100}%;background:${b.renk}"></i></div><b>${DERS.sr[i]}</b>`).join('')}</div></section><div class="hap">${BOLUM.map((b, i) => `<section class="kart" style="--r:${b.renk}"><h4>${i + 1}. ${b.konu}</h4>${NB(DERS.ozet[i])}</section>`).join('')}</div><div class="alt"><button data-git="kapak">Kapağa dön</button><button class="dev" data-git="prova">Büyük prova</button></div></div>`; }
 
-function ac() { const h = (location.hash || '#kapak').slice(1), m = h.match(/^bolum-(\d)$/), ok = m && +m[1] >= 1 && +m[1] <= N; nav(ok || ['prova', 'ozet', 'otuz-soru'].includes(h) ? h : 'kapak'); ok ? bolum(+m[1]) : h === 'otuz-soru' ? acik() : h === 'prova' ? prova() : h === 'ozet' ? ozet() : kapak(); scrollTo(0, 0); }
-document.addEventListener('click', e => { const v = e.target.closest('details[data-a] [data-v]'); if (v) { const d = v.closest('details'); kayit.a = kayit.a || {}; kayit.a[d.dataset.a] = +v.dataset.v; sakla(); return aBoya(); }
+const rnd = a => a[Math.floor(Math.random() * a.length)], ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const deste = L => { let d = []; return () => { if (!d.length) d = Motor.kar(L); return d.pop(); }; };
+const dort = (d, L, adim = 10) => { const s = [d]; L.forEach(x => { if (x > 0 && Number.isInteger(x) && !s.includes(x) && s.length < 4) s.push(x); }); for (let q = 1; s.length < 4; q = q > 0 ? -q : 1 - q) { const x = d + q * adim; if (x > 0 && !s.includes(x)) s.push(x); } return s; };
+const cemCiz = (r1, r2, d) => { const s = Math.min(330 / (r1 + d + r2), 96 / Math.max(r1, r2)), ax = 200 - (d + r2 - r1) * s / 2, bx = ax + d * s, y = 104, a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a)), C = [ax + a * s, y - h * s];
+  return svg(`<rect x="0" y="0" width="400" height="210" rx="16" fill="#232a78"/>` + cem(ax, y, r1 * s, '#25d6e8') + cem(bx, y, r2 * s, '#ff8fd0') + pol([[ax, y], [bx, y], C], '#ffe14a') + nk(ax, y) + nk(bx, y) + nk(C[0], C[1], '#25b04b') + tx(ax - 4, y + 26, 'A', 18, '#fff') + tx(bx + 4, y + 26, 'B', 18, '#fff') + tx(C[0], C[1] - 12, 'C', 18, '#fff'), 210); };
+const ucgenUret = () => { const t = ri(0, 3); let r1, r2, d;
+  if (t === 0) r1 = r2 = d = ri(3, 9); else if (t === 1) { r1 = r2 = ri(3, 9); do d = ri(2, 2 * r1 - 1); while (d === r1); } else if (t === 2) { r1 = d = ri(4, 9); do r2 = ri(2, Math.min(9, 2 * r1 - 1)); while (r2 === r1); if (Math.random() < .5) [r1, r2] = [r2, r1]; }
+  else do { r1 = ri(2, 9); r2 = ri(2, 9); d = ri(2, 12); } while (r1 === r2 || r1 === d || r2 === d || d >= r1 + r2 || d <= Math.abs(r1 - r2));
+  const c = r1 === r2 && r2 === d ? 0 : r1 === r2 || r1 === d || r2 === d ? 1 : 2;
+  return { soru: `<p style="margin:0 0 8px">r₁ = <b>${r1} cm</b>, r₂ = <b>${r2} cm</b>, |AB| = <b>${d} cm</b></p>` + cemCiz(r1, r2, d), sec: ['Eşkenar', 'İkizkenar', 'Çeşitkenar'], dogru: c, karistir: false, ipucu: 'ABC üçgeninin çeşidi nedir?', acik: `Kenarlar: |AC| = ${r1}, |BC| = ${r2}, |AB| = ${d}. ` + ['Üçü de eşit: eşkenar.', r1 === r2 ? 'Yarıçaplar eşit, iki kenar eşit: ikizkenar.' : 'Yarıçaplar farklı ama |AB| bir yarıçapa eşit: ikizkenar.', 'Üçü de farklı: çeşitkenar.'][c] }; };
+const GR = [0, 0, 0, 5, 9, 12, 30, 40, 47, 70, 105, 302, 360, 600, 708, 850];
+const sayiUret = () => { const n = ri(2, 4), g = Array.from({ length: n }, (_, i) => i ? rnd(GR) : rnd(GR.filter(x => x))), yaz = h => h.map((x, i) => i ? String(x).padStart(3, '0') : String(x)).join(''), d = yaz(g), C = new Set();
+  for (let t = 0; C.size < 3 && t < 80; t++) { const h = [...g], i = ri(0, n - 1), v = h[i];
+    rnd([() => { h[i] = v && v < 100 ? v * 10 : v && v % 10 === 0 ? v / 10 : v > 500 ? v - 100 : v + 100; }, () => { if (i) h.splice(i, 0, 0); else h.push(0); }, () => { if (n > 2 && i) h.splice(i, 1); else h[n - 1] = h[n - 1] ? 0 : 7; }, () => { const j = ri(1, n - 1); if (j !== i && i) [h[i], h[j]] = [h[j], h[i]]; else h[j] = h[j] ? h[j] + 1 : 60; }])();
+    const y = yaz(h); if (h[0] && y !== d && y.length <= 12) C.add(y); }
+  for (let q = 1; C.size < 3; q++) C.add(String(+d + q * 1000));
+  return { soru: `<p class="oyk">“${oku(d)}”</p>`, sec: [d, ...C].map(rk), dogru: 0, ipucu: 'Bu sayının rakamla yazılışı hangisi?', acik: `Bölük bölük yaz: ${bolukler(d).join(' | ')}. Sıfır olan bölük okunmaz ama 000 olarak yazılır.` }; };
+const basamakUret = () => { const n = ri(5, 10); let d = String(ri(1, 9)); for (let i = 1; i < n; i++) d += ri(0, 9); const p = ri(0, n - 1), c = +d[n - 1 - p];
+  return { soru: `<p class="oyk"><b>${BAS[p]}</b> basamağındaki rakama dokun.</p>`, sec: [...d], sinif: 'rakam', ara: [...d].map((_, j) => j).filter(j => j && (n - j) % 3 === 0), dogru: n - 1 - p, karistir: false, ipucu: 'Sağdan say: birler, onlar, yüzler, binler…', acik: `${rk(d)} sayısında ${BAS[p]} basamağındaki rakam <b>${c}</b>; basamak değeri <b>${rk(c * 10 ** p)}</b>.` }; };
+const islemUret = () => { const t = ri(0, 3); let s, d, L, a; const b = ri(2, 6), c = ri(2, 9), e = ri(2, 9);
+  if (t === 0) { const x = b * (c + e) + ri(5, 40); s = `${x} − ${b} × (${c} + ${e})`; d = x - b * (c + e); L = [(x - b) * (c + e), x - b * c + e, x - b * c - e]; a = `Önce parantez: ${c} + ${e} = ${c + e}. Sonra çarpma: ${b} × ${c + e} = ${b * (c + e)}. En son: ${x} − ${b * (c + e)} = ${d}.`; }
+  else if (t === 1) { const x = ri(5, 40); s = `${x} + ${b} × ${c}`; d = x + b * c; L = [(x + b) * c, x * b + c, d + b]; a = `Önce çarpma: ${b} × ${c} = ${b * c}. Sonra toplama: ${x} + ${b * c} = ${d}.`; }
+  else if (t === 2) { const q = ri(2, 9), bb = b * q, k = ri(2, 9), x = bb + b * k; s = `${x} − ${bb} ÷ ${b}`; d = x - q; L = [k, x - bb, d - b]; a = `Önce bölme: ${bb} ÷ ${b} = ${q}. Sonra çıkarma: ${x} − ${q} = ${d}.`; }
+  else { const x = ri(2, 9), f = ri(1, 9); s = `(${x} + ${c}) × ${b} − ${f}`; d = (x + c) * b - f; L = [x + c * b - f, (x + c) * (b - f), d + f]; a = `Önce parantez: ${x} + ${c} = ${x + c}. Sonra çarpma: ${x + c} × ${b} = ${(x + c) * b}. En son: ${(x + c) * b} − ${f} = ${d}.`; }
+  return { soru: `<p class="oyk">${s} = ?</p>`, sec: dort(d, L, 1).map(String), dogru: 0, ipucu: 'Önce parantez, sonra çarpma ve bölme, en son toplama ve çıkarma.', acik: a }; };
+const DKT = [[3, 2], [4, 3], [5, 2], [6, 4], [5, 5], [7, 3], [8, 2], [9, 1], [6, 6], [8, 5], [10, 3], [12, 8], [7, 4], [9, 4]].map(([u, k]) => [`${u} cm ve ${k} cm`, `Çevre ${2 * (u + k)} cm · Alan ${u * k} cm²`]);
+const OYUNLAR = [
+  { id: 'uc', ad: 'Üçgen dedektifi', bilgi: 'Kesişen çemberlere bak, üçgenin çeşidini bul. 10 tur.', ikon: `<rect width="100" height="100" rx="14" fill="#232a78"/>` + cem(40, 54, 26, '#25d6e8') + cem(62, 54, 26, '#ff8fd0') + pol([[40, 54], [62, 54], [51, 30.4]], '#ffe14a', 3), baslat: (k, b) => Motor.tur(k, { n: 10, uret: ucgenUret }, b) },
+  { id: 'sy', ad: 'Sayı okuma yarışı', bilgi: 'Okunuşu verilen sayının rakamla yazılışını bul. 8 tur.', ikon: `<rect width="100" height="100" rx="14" fill="#1d1630"/>` + tx(50, 44, '302', 26, '#ffd21f') + tx(50, 76, '040', 26, '#9bf07a'), baslat: (k, b) => Motor.tur(k, { n: 8, uret: sayiUret }, b) },
+  { id: 'bs', ad: 'Basamak avı', bilgi: 'İstenen basamaktaki rakama dokun. 10 tur.', ikon: `<rect width="100" height="100" rx="14" fill="#ffd21f"/>` + [0, 1, 2].map(i => rc(10 + i * 28, 32, 24, 36, i === 1 ? '#e4323c' : '#fff', 5) + tx(22 + i * 28, 58, [7, 3, 5][i], 22, i === 1 ? '#fff' : INK)).join(''), baslat: (k, b) => Motor.tur(k, { n: 10, uret: basamakUret }, b) },
+  { id: 'is', ad: 'İşlem sırası', bilgi: 'Önceliğe dikkat ederek sonucu bul. 8 tur.', ikon: `<rect width="100" height="100" rx="14" fill="#9bf07a"/>` + tx(50, 46, '( )', 28) + tx(50, 80, '× ÷', 26), baslat: (k, b) => Motor.tur(k, { n: 8, uret: islemUret }, b) },
+  { id: 'ca', ad: 'Çevre ve alan eşleştirme', bilgi: 'Dikdörtgeni çevresi ve alanıyla eşleştir. 6 çift.', ikon: `<rect width="100" height="100" rx="14" fill="#fff"/>` + izg(14, 26, 6, 4, 12, '#ffb13d'), baslat: (k, b) => Motor.esle(k, DKT, 6, b) },
+];
+const rekorYaz = () => $$('[data-rek]').forEach(b => { const p = (kayit.o || {})[b.dataset.rek]; b.textContent = p ? 'Rekorun: ' + p + ' puan' : 'Henüz oynamadın'; });
+function oyunBaslat(i) { const o = OYUNLAR[i]; $('#oyK').hidden = false; $('#oyA').textContent = o.ad; $$('[data-oyun]').forEach((a, j) => a.style.background = j === i ? 'var(--sari)' : '');
+  o.baslat($('#oyG'), p => { kayit.o = kayit.o || {}; const en = p > (kayit.o[o.id] || 0); if (en) { kayit.o[o.id] = p; sakla(); } rekorYaz(); return en; }); $('#oyK').scrollIntoView({ block: 'start' }); }
+function oyunlar() { renk('#c2188f');
+  ana.innerHTML = `<div class="ic"><header class="bb"><h2>Oyunlar</h2><p>Beş kısa oyun. Her biri birkaç dakika sürer. Yanlış yapınca açıklamayı oku, sonra rekorunu geçmeye çalış!</p></header><div class="harita" style="padding-bottom:6px">${OYUNLAR.map((o, i) => `<a href="#oyunlar" data-oyun="${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${o.ikon}</svg><h4>${o.ad}</h4><span>${o.bilgi}<br><b data-rek="${o.id}"></b></span></a>`).join('')}</div><section class="kutu" id="oyK" hidden><h3 id="oyA" style="margin-bottom:12px"></h3><div id="oyG"></div></section><div class="alt"><button data-git="kapak">Kapağa dön</button><button class="dev" data-git="prova">Büyük prova</button></div></div>`; rekorYaz(); }
+
+function ac() { const h = (location.hash || '#kapak').slice(1), m = h.match(/^bolum-(\d)$/), ok = m && +m[1] >= 1 && +m[1] <= N; nav(ok || ['prova', 'ozet', 'otuz-soru', 'oyunlar'].includes(h) ? h : 'kapak'); ok ? bolum(+m[1]) : h === 'oyunlar' ? oyunlar() : h === 'otuz-soru' ? acik() : h === 'prova' ? prova() : h === 'ozet' ? ozet() : kapak(); scrollTo(0, 0); }
+document.addEventListener('click', e => { const og = e.target.closest('[data-oyun]'); if (og) { e.preventDefault(); return oyunBaslat(+og.dataset.oyun); }
+  const v = e.target.closest('details[data-a] [data-v]'); if (v) { const d = v.closest('details'); kayit.a = kayit.a || {}; kayit.a[d.dataset.a] = +v.dataset.v; sakla(); return aBoya(); }
   const b = e.target.closest('[data-git],[data-yeni]'); if (!b) return; if (b.dataset.git) location.hash = b.dataset.git; else ac(); });
 addEventListener('hashchange', ac); ac();
 }
