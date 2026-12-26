@@ -833,19 +833,19 @@ function uzay(A) {
 /* 4) ENGELLİ KOŞU: şerit değiştir, koni atla, doğru kapıdan geç */
 function kosu(A) {
   const SX = [70, 200, 330];
-  let serit = 1, x = 200, kapi, engel, yol = 0, sec, dx0, sersem, puanBekle;
-  const git = d => { serit = Math.max(0, Math.min(2, serit + d)); bip(400, .04); };
+  let serit = 1, x = 200, hx = 200, kapi, engel, yol = 0, sec, sersem;
+  const git = d => { serit = Math.max(0, Math.min(2, serit + d)); hx = SX[serit]; bip(400, .04); };
   return {
-    bilgi: 'Ekranın soluna ya da sağına dokun (ok tuşları da olur). Konilerden kaç, DOĞRU kapıdan koşarak geç!',
+    bilgi: 'Parmağını ekrana koy ve sağa sola kaydır, koşucu parmağını takip eder. Konilerden kaç, DOĞRU kapıdan koşarak geç!',
     yeni() { const yanlis = kar([0, 1, 2, 3].filter(i => i !== A.soru.dogru)).slice(0, 2); sec = kar([A.soru.dogru, ...yanlis]); kapi = -520; sersem = 0; engel = [0, 1, 2].map(i => ({ s: Math.random() * 3 | 0, y: -60 - i * 170 })); },
-    bas(p) { dx0 = p.x; git(p.x < x ? -1 : 1); },
+    bas(p) { hx = p.x; }, surukle(p) { hx = p.x; },
     tus(k) { if (k === 'ArrowLeft') git(-1); if (k === 'ArrowRight') git(1); },
     ciz(dt) {
       const v = A.donuk ? 0 : sersem > 0 ? 60 : 135 + A.seviye * 8; sersem -= dt; yol += v * dt;
       X.fillStyle = '#35b558'; X.fillRect(0, 0, W, H); X.fillStyle = '#c4583c'; X.fillRect(8, 0, 384, H);
       [136, 264].forEach(lx => { for (let y = (yol % 60) - 60; y < H; y += 60) cizgi([[lx, y], [lx, y + 32]], '#fff', 5); });
       kapi += v * dt; engel.forEach(e => e.y += v * dt);
-      x += (SX[serit] - x) * Math.min(1, dt * 14);
+      hx = Math.max(40, Math.min(360, hx)); if (!A.donuk) x += (hx - x) * Math.min(1, dt * 14); serit = Math.max(0, Math.min(2, Math.round((x - 70) / 130)));
       engel.forEach(e => { if (e.y > -20 && e.y < H) { const ex = SX[e.s]; X.beginPath(); X.moveTo(ex, e.y - 24); X.lineTo(ex + 22, e.y + 18); X.lineTo(ex - 22, e.y + 18); X.closePath(); X.fillStyle = '#ff8a1e'; X.fill(); X.lineWidth = 3; X.strokeStyle = INKR; X.stroke(); cizgi([[ex - 9, e.y], [ex + 9, e.y]], '#fff', 6);
           if (!e.carp && Math.abs(e.y - 455) < 30 && Math.abs(x - ex) < 34) { e.carp = 1; sersem = .8; A.puanEkle(-5); uzul(); } } });
       if (kapi > -80) sec.forEach((j, i) => { kutu(SX[i] - 60, kapi - 5, 120, 10, RENK[i], 4); cizgi([[SX[i] - 58, kapi], [SX[i] - 58, kapi + 40]], INKR, 6); cizgi([[SX[i] + 58, kapi], [SX[i] + 58, kapi + 40]], INKR, 6); });
