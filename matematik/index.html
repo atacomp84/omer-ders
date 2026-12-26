@@ -1188,27 +1188,20 @@ const dogruMu = (A, i, iyi, kotu) => A.bitir(i === A.soru.dogru, i === A.soru.do
 const sik = (A, i, x, y, g = 160, c) => etiket(A.soru.sec[i], x, y, g, c || RENK[i], 14);
 
 /* ================= FEN: Kayıp Ay Kristali ================= */
-function zipla(A) { let x, y, vy, hx, kam, P, dusus, meteor, t, sersem; const TEPE = -640;
-  const basa = () => { x = 200; y = 500; vy = -470; hx = 200; kam = 0; sersem = 0; };
-  return { bilgi: 'Ay’da yerçekimi az: dedektif kendiliğinden zıplar! Parmağınla sağa sola yönlendir, taşlara basarak tırman ve en tepede DOĞRU cevabın basamağına kon. Göktaşına çarpma!',
-    yeni() { basa(); dusus = 0; t = 0; P = [{ x: 200, y: 520, g: 400 }]; let px = 200; for (let k = 1; k <= 12; k++) { px = sinir(px + (Math.random() < .5 ? -1 : 1) * (60 + Math.random() * 80), 50, 350); P.push({ x: px, y: 520 - k * 90, g: 88, k: k % 4 === 2 ? 45 : 0, f: Math.random() * 6 }); } meteor = [{ y: 160, f: 0, h: .9 }, { y: -260, f: 2, h: 1.2 }]; },
+function zipla(A) { let x, y, vy, hx, kam, P; const TEPE = 100;
+  return { bilgi: 'Ay’da yerçekimi az: dedektif kendiliğinden, yavaşça zıplar. Parmağını nereye koyarsan oraya süzülür. Taşlardan tırman ve DOĞRU cevabın basamağına kon. Acele etmene gerek yok!',
+    yeni() { x = 200; y = 496; vy = -430; hx = 200; kam = 0; P = [{ x: 200, y: 520, g: 400 }]; let px = 200; for (let k = 1; k <= 4; k++) { px = sinir(px + (Math.random() < .5 ? -1 : 1) * (40 + Math.random() * 50), 80, 320); P.push({ x: px, y: 520 - k * 80, g: 140 }); } },
     bas(p) { hx = p.x; }, surukle(p) { hx = p.x; }, tus(k) { if (k === 'ArrowLeft') hx -= 55; if (k === 'ArrowRight') hx += 55; },
     ciz(dt) {
-      if (!A.donuk) { t += dt; sersem -= dt; if (sersem <= 0) x += sinir(hx - x, -330 * dt, 330 * dt); x = sinir(x, 16, 384);
-        const oy = y; vy += 720 * dt; y += vy * dt;
-        P.forEach(q => { if (q.k) q.cx = q.x + Math.sin(t * 1.6 + q.f) * q.k; const qx = q.cx ?? q.x; if (vy > 0 && sersem <= 0 && oy + 24 <= q.y && y + 24 >= q.y && Math.abs(x - qx) < q.g / 2 + 10) { y = q.y - 24; vy = -470; bip(330, .08, 'triangle', .08, 660); } });
-        if (vy > 0 && sersem <= 0 && oy + 24 <= TEPE && y + 24 >= TEPE) { const i = Math.floor(x / 100); y = TEPE - 24; dogruMu(A, sinir(i, 0, 3), 'Kristalin izine ulaştın!', 'Yanlış basamak!'); }
-        meteor.forEach(m => { m.x = 200 + Math.sin(t * m.h + m.f) * 175; if (sersem <= 0 && dist(x, y, m.x, m.y) < 30) { sersem = .5; vy = 120; uzul(); } });
-        kam += (Math.min(0, y - 300) - kam) * Math.min(1, dt * 6);
-        if (y - kam > H + 30) { if (++dusus >= 3) A.bitir(false, 'Boşluğa düştün!', true); else { uzul(); basa(); } } }
+      if (!A.donuk) { x = sinir(x + sinir(hx - x, -300 * dt, 300 * dt), 16, 384); const oy = y; vy += 560 * dt; y += vy * dt;
+        P.forEach(q => { if (vy > 0 && oy + 24 <= q.y && y + 24 >= q.y && Math.abs(x - q.x) < q.g / 2 + 14) { y = q.y - 24; vy = -430; bip(330, .08, 'triangle', .08, 660); } });
+        if (vy > 0 && oy + 24 <= TEPE && y + 24 >= TEPE) { y = TEPE - 24; dogruMu(A, sinir(Math.floor(x / 100), 0, 3), 'Kristalin izine ulaştın!', 'Yanlış basamak!'); }
+        kam += (Math.min(0, y - 120) - kam) * Math.min(1, dt * 5); }
       zemin('#0d1033'); for (let i = 0; i < 45; i++) daire((i * 89) % W, (((i * 67 - kam * .3) % H) + H) % H, 1.4, '#fff', 0);
       const X = K.ctx(); X.save(); X.translate(0, -kam);
-      daire(320, -430, 46, '#f4f1de'); daire(305, -440, 9, '#d8d4bd', 0); daire(335, -415, 12, '#d8d4bd', 0);
-      P.forEach(q => { const qx = q.cx ?? q.x; kutu(qx - q.g / 2, q.y, q.g, 16, q.k ? '#8fe6ff' : '#b9b4c9', 8); });
-      [0, 1, 2, 3].forEach(i => { kutu(i * 100 + 4, TEPE, 92, 18, RENK[i], 7); sik(A, i, i * 100 + 50, TEPE + 52, 98); });
-      meteor.forEach(m => { daire(m.x, m.y, 15, '#a8674a'); daire(m.x - 4, m.y - 3, 4, '#7d4a35', 0); });
-      if (sersem > 0) yazi('💫', x, y - 40, 22); omer(x, y - 8, .85); X.restore();
-      yazi('Düşme: ' + '🔴'.repeat(dusus) + '⚪'.repeat(3 - dusus), 90, 22, 15, '#fff', INKR); } }; }
+      P.forEach(q => kutu(q.x - q.g / 2, q.y, q.g, 16, '#b9b4c9', 8));
+      [0, 1, 2, 3].forEach(i => { kutu(i * 100 + 4, TEPE, 92, 18, RENK[i], 7); sik(A, i, i * 100 + 50, TEPE - 34, 98); });
+      omer(x, y - 8, .85); X.restore(); } }; }
 
 function kirici(A) { const CX = [58, 153, 247, 342], CY = 62; let px, b, tas, can, bekle;
   const yeniTop = () => { b = null; bekle = true; };
