@@ -1022,7 +1022,7 @@ function baslat(kutuEl, o, bitince) {
   kutuEl.innerHTML = `<div class="arc"><p class="arc-dik">📱 Oyun için telefonu dik tut.</p><div class="arc-ust"><span>Soru <b data-n></b></span><span>Puan <b data-p></b></span><span data-c></span><button data-ses type="button" aria-label="Sesi aç veya kapat">${sesAcik ? '🔊' : '🔇'}</button></div><p class="arc-soru" data-q></p><div data-ek></div><div class="arc-alan"><canvas width="${W * 2}" height="${H * 2}" aria-label="${o.ad}"></canvas><div class="arc-pano" data-pano></div></div></div>`;
   const $k = s => kutuEl.querySelector(s), cv = $k('canvas'), pano = $k('[data-pano]');
   const ctx = cv.getContext('2d'); let P = kar(havuz()), n = 0, puan = 0, can = 3, seri = 0, raf = 0, son = 0, bekle = true, canli = true, donus = null;
-  const TOPLAM = Math.min(10, P.length);
+  const TOPLAM = Math.min(o.tur || 10, P.length);
   const A = { soru: null, donuk: true, seviye: 0, dogruSay: 0, puanEkle(x) { puan = Math.max(0, puan + x); ust(); } };
   const oyun = o.f(A);
   const ust = () => { $k('[data-n]').textContent = `${Math.min(n + 1, TOPLAM)}/${TOPLAM}`; $k('[data-p]').textContent = puan; $k('[data-c]').textContent = '❤️'.repeat(can) + '🤍'.repeat(3 - can); };
@@ -1047,7 +1047,7 @@ function baslat(kutuEl, o, bitince) {
     /* sonuç animasyonu görünsün diye kısa gecikme */
     donus = setTimeout(() => {
       if (!canli) return;
-      const bitti = can <= 0 || n + 1 >= TOPLAM;
+      const bitti = can <= 0 || n + 1 >= TOPLAM || (o.hedef && A.dogruSay >= o.hedef);
       const cevap = dogru ? '' : teknik ? '' : `<p>Doğru cevap: <b>${A.soru.sec[A.soru.dogru]}</b></p>`;
       const fn = () => { if (bitti) return sonuc(); n++; yeniSoru(); };
       fn.alt = true;
@@ -1055,9 +1055,9 @@ function baslat(kutuEl, o, bitince) {
     }, 650);
   };
   function sonuc() {
-    const rekor = bitince(puan);
+    const rekor = bitince(puan, A.dogruSay);
     const fn = () => baslat(kutuEl, o, bitince);
-    panoGoster(`<h3>${can > 0 ? '🏆 Tur tamam!' : 'Canların bitti!'}</h3><p><b>${puan}</b> puan · ${A.dogruSay} doğru</p>${rekor ? '<p class="iyi"><b>YENİ REKOR!</b></p>' : ''}<button type="button" class="dev">Tekrar oyna</button>`, fn);
+    panoGoster(`<h3>${can > 0 ? '🏆 Tur tamam!' : 'Canların bitti!'}</h3><p><b>${puan}</b> puan · ${A.dogruSay} doğru</p>${rekor ? '<p class="iyi"><b>YENİ REKOR!</b></p>' : ''}${o.sonucEk ? o.sonucEk(A.dogruSay) : ''}<button type="button" class="dev">Tekrar oyna</button>`, fn);
   }
   const nokta = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
   cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!bekle) oyun.bas && oyun.bas(nokta(e)); };
@@ -1071,9 +1071,11 @@ function baslat(kutuEl, o, bitince) {
   raf = requestAnimationFrame(dongu);
   ust();
   const basla = () => yeniSoru();
-  panoGoster(`<h3>${o.s} ${o.ad}</h3><p>${oyun.bilgi}</p><p>3 canın var. Her doğru 100 puan, seri yaparsan daha fazla!</p><button type="button" class="dev">BAŞLA</button>`, basla);
+  panoGoster(`<h3>${o.s} ${o.ad}</h3><p>${oyun.bilgi}</p><p>${o.hedef ? `3 canın var. ${o.hedef} doğru yaparsan ipucunu kazanırsın!` : '3 canın var. Her doğru 100 puan, seri yaparsan daha fazla!'}</p><button type="button" class="dev">BAŞLA</button>`, basla);
   Arcade.durum = () => ({ A, puan, can, n, bekle });
 }
+
+window.ArcadeKit = { W, H, daire, kutu, cizgi, yazi, etiket, kar, dist, omer, bip, uzul, RENK, INKR, baslat: (...a) => baslat(...a), durdur: () => dur(), ctx: () => X };
 
 /* ---------- Sayfa ---------- */
 const stil = document.createElement('style');
@@ -1125,6 +1127,282 @@ window.ArcadeSayfa = function ({ renk, ana, kayit, sakla }) {
   scrollTo(0, 0);
 };
 addEventListener('hashchange', () => { if (location.hash !== '#oyunlar') dur(); });
+if (location.hash === '#oyunlar') dispatchEvent(new HashChangeEvent('hashchange'));
+})();
+
+</script>
+<script>window.GIZEM_DERS='fen'</script>
+<script id="gizem">
+/* Gizem Dosyaları: her dersin kendi olayı ve yalnız o derse ait üç oyunu. arcade.js'ten SONRA yüklenir. */
+(() => {
+const K = window.ArcadeKit, { W, H, daire, kutu, cizgi, yazi, etiket, kar, dist, omer, bip, uzul, RENK, INKR } = K;
+const sinir = (v, a, b) => Math.max(a, Math.min(b, v));
+const zemin = c => { const X = K.ctx(); X.fillStyle = c; X.fillRect(0, 0, W, H); };
+const dugme = (t, x = 200, y = 525, g = 150, c = '#ffe14a') => { kutu(x - g / 2, y - 24, g, 48, c, 14); yazi(t, x, y, 20); };
+const icinde = (p, x = 200, y = 525, g = 150) => Math.abs(p.x - x) < g / 2 && Math.abs(p.y - y) < 30;
+const dogruMu = (A, i, iyi, kotu) => A.bitir(i === A.soru.dogru, i === A.soru.dogru ? iyi : kotu);
+const sik = (A, i, x, y, g = 160, c) => etiket(A.soru.sec[i], x, y, g, c || RENK[i], 14);
+
+/* ================= FEN: Kayıp Ay Kristali ================= */
+function fener(A) { const Y = [[100, 110], [300, 190], [105, 310], [295, 400]]; let l, yer;
+  return { bilgi: 'Karanlık laboratuvar! Feneri parmağınla gezdir, gizli ayak izlerini bul. Doğru izin üstündeyken “İZİ AL”a bas.',
+    yeni() { l = { x: 200, y: 250 }; yer = kar(Y); },
+    bas(p) { if (icinde(p)) { const i = yer.findIndex(q => dist(q[0], q[1], l.x, l.y) < 75); if (i >= 0) dogruMu(A, i, 'Doğru iz!', 'Bu iz yanıltmacaydı!'); } else l = p; },
+    surukle(p) { if (p.y < 480) l = p; },
+    ciz() { zemin('#2c3566'); const X = K.ctx(); for (let x = 20; x < W; x += 60) kutu(x, 440, 36, 30, '#56608f', 4);
+      yer.forEach((q, i) => { daire(q[0] - 10, q[1] - 34, 8, '#d9e4ff', 2); daire(q[0] + 10, q[1] - 24, 8, '#d9e4ff', 2); sik(A, i, q[0], q[1] + 8, 170); });
+      const r = 105 - A.seviye * 6, g = X.createRadialGradient(l.x, l.y, r * .55, l.x, l.y, r); g.addColorStop(0, 'rgba(8,8,24,0)'); g.addColorStop(1, 'rgba(8,8,24,.98)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+      daire(l.x, l.y, r * .55, 'rgba(255,240,150,.08)', 0); dugme('🔦 İZİ AL'); } }; }
+
+function ayna(A) { const M = { x: 200, y: 390 }; let aci, t, isin;
+  const yer = i => ({ x: [62, 154, 246, 338][i] + Math.sin(t * .9 + i) * 14, y: i % 2 ? 90 : 170 });
+  const ayarla = p => { aci = sinir(Math.atan2(p.y - M.y, p.x - M.x), -Math.PI + .25, -.25); };
+  return { bilgi: 'Ay ışığını aynayla yönlendir! Parmağını sürükleyip aynayı çevir, doğru alıcıya nişan alınca “IŞINLA”ya bas.',
+    yeni() { aci = -Math.PI / 2; t = 0; isin = 0; },
+    bas(p) { if (icinde(p)) { const dx = Math.cos(aci), dy = Math.sin(aci); const i = [0, 1, 2, 3].find(i => { const q = yer(i), u = (q.x - M.x) * dx + (q.y - M.y) * dy; return Math.abs((q.x - M.x) * dy - (q.y - M.y) * dx) < 24 && u > 0; });
+        isin = 1; bip(900, .2, 'sine', .08, 1400); if (i === undefined) A.bitir(false, 'Işın boşa gitti!', true); else dogruMu(A, i, 'Kristal parladı!', 'Yanlış alıcı!'); } else if (p.y < 480) ayarla(p); },
+    surukle(p) { if (p.y < 480) ayarla(p); },
+    ciz(dt) { if (!A.donuk) t += dt; zemin('#131a44'); const X = K.ctx(); for (let i = 0; i < 30; i++) daire((i * 97) % W, (i * 61) % H, 1.5, '#fff', 0); daire(45, 440, 26, '#f4f1de');
+      cizgi([[60, 432], [M.x, M.y]], '#fff6a8', 5); X.setLineDash(isin ? [] : [8, 9]); cizgi([[M.x, M.y], [M.x + Math.cos(aci) * (isin ? 420 : 130), M.y + Math.sin(aci) * (isin ? 420 : 130)]], '#fff6a8', isin ? 7 : 3); X.setLineDash([]);
+      for (let i = 0; i < 4; i++) { const q = yer(i); daire(q.x, q.y, 20, '#8fe6ff'); daire(q.x, q.y, 7, '#1d6f9c', 0); sik(A, i, q.x, q.y + 44, 94); }
+      X.save(); X.translate(M.x, M.y); X.rotate(aci + Math.PI / 2); kutu(-34, -6, 68, 12, '#cfe9ff', 5); X.restore(); dugme('✨ IŞINLA'); } }; }
+
+function kadran(A) { const C = { x: 200, y: 285 }; let don, son;
+  const ustteki = () => ((Math.round(-don / (Math.PI / 2)) % 4) + 4) % 4;
+  return { bilgi: 'Gizemli kasa! Kadranı parmağınla döndür. Doğru cevap kırmızı okun altına gelince “AÇ”a bas.',
+    yeni() { don = Math.PI / 2 * (1 + Math.random() * 2 | 0) + .3; if (ustteki() === A.soru.dogru) don += Math.PI / 2; son = null; },
+    bas(p) { if (icinde(p)) return dogruMu(A, ustteki(), 'KLİK! Kasa açıldı.', 'Kasa kilitli kaldı!'); son = Math.atan2(p.y - C.y, p.x - C.x); },
+    surukle(p) { if (son === null) return; const a = Math.atan2(p.y - C.y, p.x - C.x); let d = a - son; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; don += d; son = a; if (Math.random() < .12) bip(1200, .02, 'square', .02); },
+    birak() { son = null; }, tus(k) { if (k === 'ArrowLeft') don -= Math.PI / 2; if (k === 'ArrowRight') don += Math.PI / 2; if (k === ' ') this.bas({ x: 200, y: 525 }); },
+    ciz() { zemin('#5a4a42'); const X = K.ctx(); kutu(14, 70, 372, 420, '#8d99a8', 24, 6); daire(C.x, C.y, 172, '#c9d3df', 6);
+      for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + i * Math.PI / 2 + don; X.beginPath(); X.moveTo(C.x, C.y); X.arc(C.x, C.y, 160, a - Math.PI / 4, a + Math.PI / 4); X.fillStyle = RENK[i]; X.fill(); X.lineWidth = 3; X.strokeStyle = INKR; X.stroke(); }
+      for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + i * Math.PI / 2 + don; etiket(A.soru.sec[i], C.x + Math.cos(a) * 104, C.y + Math.sin(a) * 104, 118, '#fff', 13); }
+      daire(C.x, C.y, 30, '#3b3550'); yazi('🔒', C.x, C.y, 24); X.beginPath(); X.moveTo(200, 122); X.lineTo(182, 86); X.lineTo(218, 86); X.closePath(); X.fillStyle = '#e4323c'; X.fill(); X.stroke(); dugme('AÇ'); } }; }
+
+/* ================= MATEMATİK: Müze Soygunu ================= */
+function labirent(A) { const DUVAR = [[0, 365, 140, 14], [260, 365, 140, 14], [120, 265, 160, 14], [0, 185, 130, 14], [270, 185, 130, 14], [193, 60, 14, 135]], KAPI = [[70, 70], [330, 70], [62, 280], [338, 280]]; let o_, h, b, t;
+  const carp = (x, y) => DUVAR.some(d => x > d[0] - 14 && x < d[0] + d[2] + 14 && y > d[1] - 14 && y < d[1] + d[3] + 14);
+  return { bilgi: 'Müzede gece! Parmağını nereye götürürsen dedektif oraya yürür. Bekçinin ışığına yakalanmadan doğru cevabın kapısına ulaş.',
+    yeni() { o_ = { x: 200, y: 505 }; h = null; t = 0; b = { x: 60, y: 320 }; },
+    bas(p) { h = p; }, surukle(p) { h = p; }, birak() { h = null; },
+    tus(k) { const d = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[k]; if (d) h = { x: o_.x + d[0], y: o_.y + d[1] }; },
+    ciz(dt) { if (!A.donuk) { t += dt; b.x = 200 + Math.sin(t * (.8 + A.seviye * .08)) * 150;
+        if (h) { const m = dist(o_.x, o_.y, h.x, h.y); if (m > 3) { const v = Math.min(m, 150 * dt), dx = (h.x - o_.x) / m * v, dy = (h.y - o_.y) / m * v; if (!carp(o_.x + dx, o_.y)) o_.x = sinir(o_.x + dx, 16, W - 16); if (!carp(o_.x, o_.y + dy)) o_.y = sinir(o_.y + dy, 16, H - 16); } }
+        if (dist(o_.x, o_.y, b.x, b.y + 4) < 44) A.bitir(false, 'Bekçi fark etti!', true);
+        const i = KAPI.findIndex(q => dist(o_.x, o_.y, q[0], q[1]) < 30); if (i >= 0) dogruMu(A, i, 'Doğru kapı!', 'Bu oda boş!'); }
+      zemin('#3f3a5e'); for (let x = 0; x < W; x += 50) for (let y = 0; y < H; y += 50) kutu(x + 2, y + 2, 46, 46, '#4a4570', 4, 0);
+      DUVAR.forEach(d => kutu(d[0], d[1], d[2], d[3], '#c9a86a', 4)); KAPI.forEach((q, i) => { kutu(q[0] - 24, q[1] - 30, 48, 60, '#8a5a2b', 14); daire(q[0] + 10, q[1], 4, '#ffd21f', 2); sik(A, i, q[0], q[1] + 56, 122); });
+      daire(b.x, b.y, 42, 'rgba(255,240,120,.3)', 0); daire(b.x, b.y - 6, 12, '#ffd2a8'); kutu(b.x - 13, b.y + 5, 26, 24, '#26447a', 7); kutu(b.x - 14, b.y - 22, 28, 9, '#26447a', 3); omer(o_.x, o_.y - 4, .8); } }; }
+
+function lazer(A) { const KX = [52, 150, 250, 348]; let o_, p0, t, carpma;
+  return { bilgi: 'Lazer koridoru! Parmağını sürükleyerek dedektifi yukarı taşı. Lazerlerin boşluğundan geç ve doğru sandığa ulaş.',
+    yeni() { o_ = { x: 200, y: 510 }; t = Math.random() * 9; carpma = 0; p0 = null; },
+    bas(p) { p0 = p; }, birak() { p0 = null; },
+    surukle(p) { if (!p0) return; o_.x = sinir(o_.x + p.x - p0.x, 18, W - 18); o_.y = sinir(o_.y + sinir(p.y - p0.y, -14, 14), 80, 515); p0 = p; },
+    tus(k) { if (k === 'ArrowLeft') o_.x -= 20; if (k === 'ArrowRight') o_.x += 20; if (k === 'ArrowUp') o_.y -= 12; if (k === 'ArrowDown') o_.y += 12; },
+    ciz(dt) { if (!A.donuk) t += dt; zemin('#161a2e');
+      [430, 320, 215].forEach((y, i) => { const g = 200 + Math.sin(t * (.7 + i * .25 + A.seviye * .05) + i * 2) * 130, y2 = y; cizgi([[0, y2], [g - 48, y2]], '#ff3b5c', 5); cizgi([[g + 48, y2], [W, y2]], '#ff3b5c', 5); daire(g - 48, y2, 7, '#8d99a8'); daire(g + 48, y2, 7, '#8d99a8');
+        if (!A.donuk && Math.abs(o_.y - y) < 16 && Math.abs(o_.x - g) > 34) { uzul(); o_ = { x: 200, y: 510 }; p0 = null; if (++carpma >= 3) A.bitir(false, 'Alarm çaldı!', true); else A.puanEkle(-5); } });
+      KX.forEach((x, i) => { kutu(x - 26, 56, 52, 38, '#b5772f', 8); kutu(x - 26, 56, 52, 14, '#d99a45', 8); daire(x, 76, 5, '#ffd21f', 2); sik(A, i, x, 122 + (i % 2) * 34, 104); });
+      if (!A.donuk && o_.y < 100) { const i = KX.findIndex(x => Math.abs(o_.x - x) < 45); if (i >= 0) dogruMu(A, i, 'Kanıt bulundu!', 'Sahte sandık!'); }
+      yazi('Alarm: ' + '🔴'.repeat(carpma) + '⚪'.repeat(3 - carpma), 80, 540, 16, '#fff'); omer(o_.x, o_.y - 4, .75); } }; }
+
+function kablo(A) { const P = [[62, 80], [154, 130], [246, 80], [338, 130]], BAS = { x: 200, y: 500 }; let yol, t;
+  return { bilgi: 'Elektrikler kesildi! Pilden başlayıp parmağını kaldırmadan kabloyu doğru prize çek. Dönen pervaneler kabloyu keser!',
+    yeni() { yol = null; t = 0; },
+    bas(p) { if (dist(p.x, p.y, BAS.x, BAS.y) < 55) yol = [BAS, p]; }, surukle(p) { if (yol) yol.push(p); },
+    birak() { if (!yol) return; const s = yol[yol.length - 1], i = P.findIndex(q => dist(q[0], q[1], s.x, s.y) < 36); yol = null; if (i >= 0) dogruMu(A, i, 'Işıklar yandı!', 'Sigorta attı!'); },
+    ciz(dt) { if (!A.donuk) t += dt; zemin('#243b36');
+      const F = [[120, 340, 1], [285, 255, -1.3]].map(f => { const a = t * f[2] * (1.1 + A.seviye * .1); return [[f[0] - Math.cos(a) * 62, f[1] - Math.sin(a) * 62], [f[0] + Math.cos(a) * 62, f[1] + Math.sin(a) * 62], f]; });
+      if (yol && !A.donuk && yol.some(q => F.some(([a, b]) => { const vx = b[0] - a[0], vy = b[1] - a[1], u = sinir(((q.x - a[0]) * vx + (q.y - a[1]) * vy) / (vx * vx + vy * vy), 0, 1); return dist(q.x, q.y, a[0] + u * vx, a[1] + u * vy) < 8; }))) { yol = null; uzul(); }
+      if (yol) cizgi(yol.map(q => [q.x, q.y]), '#ffd21f', 7);
+      F.forEach(([a, b, f]) => { cizgi([a, b], '#cfd8e3', 11); daire(f[0], f[1], 10, '#e4323c'); });
+      P.forEach((q, i) => { kutu(q[0] - 24, q[1] - 24, 48, 48, '#fff', 10); daire(q[0] - 8, q[1], 4, INKR, 0); daire(q[0] + 8, q[1], 4, INKR, 0); sik(A, i, q[0], q[1] + 50, 100); });
+      kutu(160, 478, 80, 46, '#ff8a1e', 10); yazi('🔋 PİL', 200, 501, 17); } }; }
+
+/* ================= TÜRKÇE: Perili Kütüphane ================= */
+function hayalet(A) { const D = [[105, 130], [295, 130], [105, 280], [295, 280], [105, 430], [295, 430]]; let t, G, sira;
+  const yeniCift = () => { const y = kar([0, 1, 2, 3, 4, 5]); G = [0, 1].map(k => ({ i: sira[k], d: y[k] })); sira = [...sira.slice(2), ...sira.slice(0, 2)]; t = 0; };
+  return { bilgi: 'Raflardan hayaletler çıkıyor! Her biri bir cevap fısıldıyor. Doğru cevabı taşıyan hayalete kaybolmadan dokun.',
+    yeni() { sira = kar([0, 1, 2, 3]); yeniCift(); },
+    bas(p) { const g = G.find(g => dist(p.x, p.y, D[g.d][0], D[g.d][1]) < 70); if (g) dogruMu(A, g.i, 'Hayalet sırrı verdi!', 'Seni kandırdı!'); },
+    ciz(dt) { if (!A.donuk) { t += dt; if (t > Math.max(2.1, 3.2 - A.seviye * .2)) yeniCift(); } zemin('#2a1f3d');
+      D.forEach(d => { kutu(d[0] - 85, d[1] - 62, 170, 124, '#5c3d2e', 8); for (let k = 0; k < 9; k++) kutu(d[0] - 76 + k * 17, d[1] - 50 + (k % 3) * 8, 14, 100 - (k % 3) * 8, ['#9b4f4f', '#4f7a9b', '#7a9b4f', '#9b864f'][k % 4], 2, 2); });
+      const X = K.ctx(), T = Math.max(2.1, 3.2 - A.seviye * .2); G.forEach(g => { const [x, y] = D[g.d]; X.globalAlpha = sinir(Math.min(t * 3, (T - t) * 3), .15, 1); const yy = y + Math.sin(t * 5) * 4;
+        X.beginPath(); X.arc(x, yy - 18, 30, Math.PI, 0); X.lineTo(x + 30, yy + 22); for (let k = 2; k >= -3; k--) X.lineTo(x + k * 12, yy + (k % 2 ? 12 : 24)); X.closePath(); X.fillStyle = '#eef4ff'; X.fill(); X.lineWidth = 3; X.strokeStyle = INKR; X.stroke(); daire(x - 10, yy - 22, 4, INKR, 0); daire(x + 10, yy - 22, 4, INKR, 0); sik(A, g.i, x, yy + 34, 160); X.globalAlpha = 1; }); } }; }
+
+function murekkep(A) { const Y = [[104, 140], [296, 140], [104, 350], [296, 350]]; let M, p0, kaydi;
+  const sil = p => M.forEach(m => m.forEach(c => { if (dist(c.x, c.y, p.x, p.y) < 26) c.a = 0; }));
+  return { bilgi: 'Gizli notlara mürekkep dökülmüş! Parmağınla ovalayıp yazıyı ortaya çıkar. Sonra doğru notun altındaki “BU” düğmesine bas. Mürekkep geri yayılır!',
+    yeni() { M = Y.map(([x, y]) => { const c = []; for (let a = -3; a <= 3; a++) for (let b = -2; b <= 2; b++) c.push({ x: x + a * 24, y: y + b * 24, a: 1 }); return c; }); p0 = null; },
+    bas(p) { const i = Y.findIndex(q => Math.abs(p.x - q[0]) < 50 && Math.abs(p.y - q[1] - 92) < 22); if (i >= 0) return dogruMu(A, i, 'Gizli not çözüldü!', 'Yanlış not!'); p0 = p; sil(p); },
+    surukle(p) { if (p0) sil(p); }, birak() { p0 = null; },
+    ciz(dt) { zemin('#6b4a32'); if (!A.donuk && Math.random() < dt * (3 + A.seviye)) { const c = M[Math.random() * 4 | 0][Math.random() * 35 | 0]; c.a = 1; }
+      Y.forEach(([x, y], i) => { kutu(x - 88, y - 68, 176, 136, '#fdf3d6', 6); etiket(A.soru.sec[i], x, y, 166, '#fdf3d6', 16); M[i].forEach(c => c.a && daire(c.x, c.y, 18, '#1b1440', 0)); dugme('BU', x, y + 92, 90, RENK[i]); }); } }; }
+
+function goz(A) { const Y = [[104, 190], [296, 190], [104, 370], [296, 370]]; let tut, cek, t, acik, sure;
+  return { bilgi: 'Kütüphanenin gözü seni izliyor! Doğru kitaba parmağını basılı tutup yerinden çek. Göz AÇILINCA parmağını hemen kaldır!',
+    yeni() { tut = -1; cek = [0, 0, 0, 0]; t = 0; acik = false; sure = 2.2; },
+    bas(p) { tut = Y.findIndex(q => Math.abs(p.x - q[0]) < 80 && Math.abs(p.y - q[1]) < 75); }, birak() { tut = -1; },
+    ciz(dt) { if (!A.donuk) { t += dt; if (t > sure) { t = 0; acik = !acik; sure = acik ? .8 + Math.random() * .7 : 1.2 + Math.random() * 1.4; if (acik) bip(200, .2, 'sawtooth', .05, 120); }
+          if (tut >= 0) { if (acik && t > .35) A.bitir(false, 'Göz seni gördü!', true); else if (!acik) { cek[tut] += dt / 1.6; if (cek[tut] >= 1) dogruMu(A, tut, 'Gizli geçit açıldı!', 'Tuzak kitap!'); } } }
+      zemin(acik ? '#4a1f2e' : '#1f2440'); daire(200, 62, 40, '#f4f1de'); if (acik) { daire(200, 62, 18, '#c22531'); daire(200, 62, 8, INKR, 0); } else { daire(200, 62, 40, '#7a5c8e'); cizgi([[168, 62], [232, 62]], INKR, 4); }
+      yazi(acik ? 'GÖZ AÇIK! ELİNİ ÇEK' : t > sure - .45 ? 'Göz kıpırdıyor…' : 'Göz uyuyor', 200, 118, 17, '#fff', INKR);
+      Y.forEach(([x, y], i) => { kutu(x - 80, y - 62, 160, 130, '#5c3d2e', 8); const d = cek[i] * 22; kutu(x - 68, y - 52 + d, 136, 110, RENK[i], 6, tut === i ? 6 : 3); etiket(A.soru.sec[i], x, y + d, 126, '#fff', 15); kutu(x - 68, y + 74, 136 * Math.min(1, cek[i]) + 1, 8, '#a6f07a', 3, 0); }); } }; }
+
+/* ================= SOSYAL: Kayıp Hazine Haritası ================= */
+function kazi(A) { const N = 5, B = 72, X0 = 20, Y0 = 130; let S, acik, hak;
+  const yakin = i => Math.min(...S.map(q => Math.abs(i % N - q % N) + Math.abs((i / N | 0) - (q / N | 0))));
+  const nk = i => [X0 + (i % N) * B + B / 2, Y0 + (i / N | 0) * B + B / 2];
+  return { bilgi: 'Kumda 4 sandık gömülü. Kare seç ve kaz: sayı, en yakın sandığa kaç adım kaldığını söyler. Sandıkları bul, DOĞRU cevabınkine bir daha dokun!',
+    yeni() { S = kar([...Array(25).keys()]).slice(0, 4); acik = new Set(); hak = 14; },
+    bas(p) { const c = Math.floor((p.x - X0) / B), r = Math.floor((p.y - Y0) / B); if (c < 0 || c >= N || r < 0 || r >= N) return; const i = r * N + c, s = S.indexOf(i);
+      if (acik.has(i)) { if (s >= 0) dogruMu(A, s, 'Hazine bulundu!', 'Sandık boş çıktı!'); return; } if (hak <= 0) return; acik.add(i); hak--; bip(s >= 0 ? 700 : 160, .1, 'triangle', .1); if (hak <= 0 && !acik.has(S[A.soru.dogru])) A.bitir(false, 'Kazma hakkı bitti!', true); },
+    ciz() { zemin('#2f8fd0'); kutu(8, 118, 384, 384, '#e8c47a', 20);
+      for (let i = 0; i < 25; i++) { const [x, y] = nk(i), a = acik.has(i), s = S.indexOf(i); kutu(x - 33, y - 33, 66, 66, a ? '#a9743f' : '#f5d897', 10);
+        if (a && s >= 0) { kutu(x - 22, y - 14, 44, 30, RENK[s], 6); yazi('ABCD'[s], x, y + 1, 20); } else if (a) yazi(yakin(i), x, y, 28, '#fff', INKR); }
+      S.forEach((q, s) => { if (acik.has(q)) etiket('ABCD'[s] + ': ' + A.soru.sec[s], s % 2 ? 300 : 100, s < 2 ? 34 : 86, 190, RENK[s], 14); }); yazi('⛏️ Kazma hakkı: ' + hak, 200, 532, 19, '#fff', INKR); } }; }
+
+function pusula(A) { const C = { x: 200, y: 285 }; let a, v, donus;
+  const P = [[200, 82], [328, 285], [200, 488], [72, 285]];
+  return { bilgi: 'Büyülü pusula! İbre dönüyor. Doğru yöne yaklaşırken “DUR”a bas; ibre yavaşlayarak durur. Zamanlamayı iyi ayarla.',
+    yeni() { a = Math.random() * 7; v = 2.6 + A.seviye * .2; donus = false; },
+    bas() { if (!donus) { donus = true; bip(500, .1); } }, tus(k) { if (k === ' ') this.bas(); },
+    ciz(dt) { if (!A.donuk) { a += v * dt; if (donus) { v -= 1.7 * dt; if (v <= 0) { v = 0; donus = false; const i = ((Math.round(a / (Math.PI / 2)) % 4) + 4) % 4; dogruMu(A, i, 'Yol bulundu!', 'Yanlış yön!'); } } }
+      zemin('#7a4a18'); kutu(10, 30, 380, 520, '#f0d9a0', 18); daire(C.x, C.y, 130, '#fff7e0', 8); for (let k = 0; k < 16; k++) { const q = k * Math.PI / 8; cizgi([[C.x + Math.sin(q) * 108, C.y - Math.cos(q) * 108], [C.x + Math.sin(q) * 122, C.y - Math.cos(q) * 122]], INKR, k % 4 ? 2 : 5); }
+      ['K', 'D', 'G', 'B'].forEach((h, i) => yazi(h, C.x + Math.sin(i * Math.PI / 2) * 88, C.y - Math.cos(i * Math.PI / 2) * 88, 26));
+      cizgi([[C.x, C.y], [C.x + Math.sin(a) * 100, C.y - Math.cos(a) * 100]], '#e4323c', 10); cizgi([[C.x, C.y], [C.x - Math.sin(a) * 70, C.y + Math.cos(a) * 70]], '#3b3550', 10); daire(C.x, C.y, 12, '#ffd21f');
+      P.forEach((q, i) => sik(A, i, q[0], q[1], i % 2 ? 108 : 220)); dugme(donus ? '…' : 'DUR', 326, 505, 100); } }; }
+
+function kopru(A) { const PX = [112, 188, 264, 340], Y = 400; let faz, L, aci, x, t;
+  return { bilgi: 'Uçurumu geç! Ekrana basılı tut, tahta uzasın. Bırakınca devrilir. Tahtanın ucu doğru cevabın sütununa denk gelmeli.',
+    yeni() { faz = 'bekle'; L = 0; aci = -Math.PI / 2; x = 30; t = 0; },
+    bas() { if (faz === 'bekle') faz = 'uza'; }, birak() { if (faz === 'uza') { faz = 'dus'; bip(200, .2, 'triangle', .1, 80); } },
+    tus(k) { if (k === ' ') faz === 'uza' ? this.birak() : this.bas(); },
+    ciz(dt) { if (!A.donuk) { if (faz === 'uza') L = Math.min(340, L + dt * 130); if (faz === 'dus') { aci = Math.min(0, aci + dt * 3.4); if (aci >= 0) faz = 'yuru'; }
+          if (faz === 'yuru') { x = Math.min(44 + L, x + dt * 170); if (x >= 44 + L) { const i = PX.findIndex(q => Math.abs(q - 44 - L) < 27); if (i >= 0) dogruMu(A, i, 'Karşıya geçtin!', 'Yanlış sütun!'); else { faz = 'dusus'; A.bitir(false, 'Tahta boşluğa indi!', true); } } } }
+      zemin('#f4a56b'); daire(320, 70, 34, '#ffe14a'); const X = K.ctx(); X.fillStyle = '#5b3a6e'; X.fillRect(0, 500, W, 60); kutu(-10, Y, 54, 180, '#6b4a32', 4);
+      PX.forEach((q, i) => { kutu(q - 27, Y, 54, 180, '#8a6242', 4); kutu(q - 27, Y, 54, 12, RENK[i], 3); yazi('ABCD'[i], q, Y + 36, 22, '#fff', INKR); etiket('ABCD'[i] + ': ' + A.soru.sec[i], i % 2 ? 292 : 108, i < 2 ? 140 : 200, 180, RENK[i], 14); });
+      if (L > 0) cizgi([[44, Y], [44 + Math.cos(aci) * L, Y + Math.sin(aci) * L]], '#c98a3f', 8); omer(Math.min(x, W - 12), Y - 32, .9); if (faz === 'bekle') yazi('Basılı tut ▶', 200, 290, 20, '#fff', INKR); } }; }
+
+/* ================= İNGİLİZCE: Baker Street ================= */
+function sapka(A) { const SX = [55, 152, 248, 345]; let yer, t, takas, n, a, b, faz;
+  return { bilgi: 'Cevaplar şapkaların altında! Önce iyi bak, sonra şapkalar yer değiştirecek. Doğru cevabı saklayan şapkaya dokun.',
+    yeni() { yer = [0, 1, 2, 3]; t = 0; takas = 0; faz = 'bak'; n = 4 + Math.round(A.seviye); },
+    bas(p) { if (faz !== 'sec') return; const i = yer.findIndex(s => Math.abs(p.x - SX[s]) < 46 && Math.abs(p.y - 330) < 80); if (i >= 0) { faz = 'ac'; dogruMu(A, i, 'Brilliant!', 'Yanlış şapka!'); } },
+    ciz(dt) { if (!A.donuk) { t += dt; if (faz === 'bak' && t > 4.2) { faz = 'kar'; t = 0; [a, b] = kar([0, 1, 2, 3]); }
+          else if (faz === 'kar' && t > Math.max(.34, .62 - A.seviye * .05)) { const A_ = yer.indexOf(a), B = yer.indexOf(b); yer[A_] = b; yer[B] = a; t = 0; if (++takas >= n) faz = 'sec'; else [a, b] = kar([0, 1, 2, 3]); bip(600, .04); } }
+      zemin('#3b2f2a'); kutu(0, 370, W, 190, '#7a4a2a', 0); const T = Math.max(.34, .62 - A.seviye * .05);
+      yer.forEach((s, i) => { let x = SX[s], y = 330; if (faz === 'kar' && !A.donuk && (s === a || s === b)) { const h = s === a ? b : a, u = t / T; x += (SX[h] - x) * u; y += Math.sin(u * Math.PI) * (s === a ? -60 : 40); }
+        const kalk = faz === 'bak' || faz === 'ac'; if (kalk) etiket(A.soru.sec[i], x, 400 + (s % 2) * 44, 130, RENK[i], 14); const yy = kalk ? y - 60 : y; kutu(x - 30, yy - 40, 60, 56, '#26263a', 14); kutu(x - 44, yy + 12, 88, 14, '#26263a', 7); kutu(x - 30, yy - 2, 60, 12, '#c22531', 2, 0); });
+      yazi(faz === 'bak' ? 'İyi bak…' : faz === 'kar' ? 'Takip et!' : 'Hangi şapka?', 200, 110, 26, '#fff', INKR); yazi('🕵️', 200, 180, 50); } }; }
+
+function radyo(A) { let f, F, t;
+  return { bilgi: 'Gizli telsiz! Alttaki düğmeyi sürükleyip frekans ara. Yayın netleşince cevabı okursun. Doğru yayındayken “KİLİTLE”ye bas.',
+    yeni() { f = .5; const S = kar([.08, .34, .64, .92]); F = S.map(x => x + (Math.random() - .5) * .06); t = 0; },
+    bas(p) { if (icinde(p)) { const i = F.findIndex(x => Math.abs(x - f) < .05); if (i >= 0) dogruMu(A, i, 'Message received!', 'Sahte yayın!'); return; } this.surukle(p); },
+    surukle(p) { if (p.y > 340 && p.y < 480) f = sinir((p.x - 30) / 340, 0, 1); },
+    tus(k) { if (k === 'ArrowLeft') f -= .02; if (k === 'ArrowRight') f += .02; },
+    ciz(dt) { t += dt; zemin('#22302c'); kutu(14, 30, 372, 260, '#0b1f17', 18, 6); const X = K.ctx(); let en = 1, j = 0; F.forEach((x, i) => { if (Math.abs(x - f) < en) { en = Math.abs(x - f); j = i; } });
+      const net = sinir(1 - en / .14, 0, 1); for (let x = 30; x < 372; x += 6) cizgi([[x, 90], [x, 90 + (Math.random() - .5) * (1 - net) * 70 + Math.sin(x / 14 + t * 9) * net * 28]], '#5dffa0', 2);
+      for (let i = 0; i < 90 * (1 - net); i++) daire(20 + Math.random() * 360, 130 + Math.random() * 150, 2, '#5dffa0', 0);
+      X.globalAlpha = sinir((net - .25) * 1.6, 0, 1); etiket(A.soru.sec[j], 200, 205, 340, '#eafff2', 22); X.globalAlpha = 1;
+      kutu(20, 370, 360, 80, '#d9c9a3', 14); for (let k = 0; k <= 20; k++) cizgi([[30 + k * 17, 385], [30 + k * 17, k % 5 ? 397 : 408]], INKR, 2); yazi((88 + f * 20).toFixed(1) + ' FM', 200, 432, 18); cizgi([[30 + f * 340, 374], [30 + f * 340, 446]], '#e4323c', 6); daire(30 + f * 340, 468, 15, '#ffd21f'); yazi('Sinyal ' + '▮'.repeat(Math.round(net * 5)), 200, 320, 18, '#fff'); dugme('🔒 KİLİTLE'); } }; }
+
+function olta(A) { let tx, hy, faz, S, t, tut;
+  return { bilgi: 'Nehirde şişe içinde mesajlar yüzüyor. Kayığı sürükle, parmağını kaldırınca olta iner. Doğru mesajı yakala!',
+    yeni() { tx = 200; hy = 110; faz = 'bekle'; t = 0; tut = -1; S = [0, 1, 2, 3].map(i => ({ y: 215 + i * 88, f: Math.random() * 6, h: (.55 + i * .12 + A.seviye * .05) * (i % 2 ? 1 : -1), x: 0 })); },
+    bas(p) { if (faz === 'bekle') tx = p.x; }, surukle(p) { if (faz === 'bekle') tx = p.x; }, birak() { if (faz === 'bekle') { faz = 'in'; bip(300, .15, 'sine', .07, 150); } },
+    tus(k) { if (k === 'ArrowLeft') tx -= 25; if (k === 'ArrowRight') tx += 25; if (k === ' ') this.birak(); },
+    ciz(dt) { tx = sinir(tx, 30, 370); if (!A.donuk) { t += dt; if (faz === 'in') { hy += dt * 300; const i = S.findIndex(s => Math.abs(s.x - tx) < 30 && Math.abs(s.y - hy) < 16); if (i >= 0) { tut = i; faz = 'cek'; dogruMu(A, i, 'Mesajı yakaladın!', 'Yanlış şişe!'); } else if (hy > 530) faz = 'cik'; } else if (faz === 'cik') { hy -= dt * 420; if (hy <= 110) { hy = 110; faz = 'bekle'; } } }
+      zemin('#7fc8e8'); const X = K.ctx(); X.fillStyle = '#1d5f8a'; X.fillRect(0, 140, W, H); for (let y = 160; y < H; y += 46) for (let x = 0; x < W; x += 60) cizgi([[x + (t * 20 + y) % 60, y], [x + 16 + (t * 20 + y) % 60, y]], '#ffffff33', 3);
+      omer(tx - 6, 82, .9); kutu(tx - 45, 112, 90, 26, '#8a5a2b', 12); cizgi([[tx, 120], [tx, hy]], '#fff', 2); cizgi([[tx, hy], [tx + 7, hy + 6], [tx + 10, hy - 3]], '#cfd8e3', 4);
+      S.forEach((s, i) => { if (!A.donuk && tut !== i) s.x = 200 + Math.sin(t * s.h + s.f) * 150; kutu(s.x - 22, s.y - 13, 44, 26, '#a6f0c8', 12); kutu(s.x + 20, s.y - 6, 12, 12, '#8a5a2b', 3); sik(A, i, s.x, s.y + 32, 150); }); } }; }
+
+/* ================= DİN KÜLTÜRÜ: Işık Kulesinin Sırrı ================= */
+function ucan(A) { const WY = [100, 215, 330, 445]; let y, v, bas_, kx;
+  return { bilgi: 'Dilek fenerini kuleye ulaştır! Basılı tutunca yükselir, bırakınca alçalır. Doğru cevabın penceresinden içeri gir.',
+    yeni() { y = 280; v = 0; bas_ = false; kx = 620; },
+    bas() { bas_ = true; }, birak() { bas_ = false; }, tus(k) { if (k === 'ArrowUp' || k === ' ') v = -140; },
+    ciz(dt) { if (!A.donuk) { v += (bas_ ? -330 : 250) * dt; v = sinir(v, -170, 170); y = sinir(y + v * dt, 40, 520); kx = Math.max(330, kx - 75 * dt); if (kx <= 330) { const i = WY.findIndex(w => Math.abs(y - w) < 42); if (i >= 0) dogruMu(A, i, 'Fener kuleyi aydınlattı!', 'Yanlış pencere!'); else A.bitir(false, 'Fener duvara değdi!', true); } }
+      zemin('#1b2350'); for (let i = 0; i < 40; i++) daire((i * 83) % W, (i * 47) % H, 1.4, '#fff', 0); kutu(kx + 22, 30, 110, 540, '#8b7d9b', 10);
+      WY.forEach((w, i) => { kutu(kx + 26, w - 36, 46, 72, '#ffe9a3', 22); sik(A, i, kx - 68, w, 156); });
+      const fx = 70; daire(fx, y, 34, 'rgba(255,200,90,.25)', 0); kutu(fx - 17, y - 24, 34, 44, '#ff9d3b', 14); kutu(fx - 9, y + 20, 18, 8, '#8a5a2b', 3); daire(fx, y - 2, 8, '#fff2b0', 0); } }; }
+
+function yildiz(A) { const P = [[66, 70], [160, 122], [256, 70], [334, 128]]; let Y, yol, al, t;
+  return { bilgi: 'Gökyüzünde gizli bir yol var. Fenerden başla, parmağını kaldırmadan 3 küçük yıldızı topla, sonra doğru cevaba ulaş. Bulutlara değme!',
+    yeni() { Y = [[90 + Math.random() * 220, 420], [70 + Math.random() * 260, 340], [90 + Math.random() * 220, 225]]; yol = null; al = new Set(); t = 0; },
+    bas(p) { if (dist(p.x, p.y, 200, 505) < 55) { yol = [p]; al = new Set(); } },
+    surukle(p) { if (!yol) return; const q = yol[yol.length - 1], n = Math.max(1, dist(q.x, q.y, p.x, p.y) / 8 | 0); for (let k = 1; k <= n; k++) { const x = q.x + (p.x - q.x) * k / n, y = q.y + (p.y - q.y) * k / n; yol.push({ x, y }); Y.forEach((s, i) => { if (dist(s[0], s[1], x, y) < 24 && !al.has(i)) { al.add(i); bip(800 + al.size * 150, .08, 'sine'); } }); } },
+    birak() { if (!yol) return; const s = yol[yol.length - 1], i = P.findIndex(q => dist(q[0], q[1], s.x, s.y) < 40); yol = null; if (i >= 0 && al.size === 3) dogruMu(A, i, 'Takımyıldız tamam!', 'Yanlış yıldız!'); },
+    ciz(dt) { if (!A.donuk) t += dt; zemin('#101538'); for (let i = 0; i < 50; i++) daire((i * 71) % W, (i * 43) % H, 1.2, '#aab', 0);
+      const B = [[200 + Math.sin(t * .8) * 150, 282], [200 - Math.sin(t * .65 + 1) * 150, 380]];
+      if (yol && !A.donuk && B.some(b => yol.slice(-6).some(q => dist(q.x, q.y, b[0], b[1]) < 30))) { yol = null; al = new Set(); uzul(); }
+      if (yol) cizgi(yol.map(q => [q.x, q.y]), '#ffe9a3', 5); Y.forEach((s, i) => yazi(al.has(i) ? '🌟' : '⭐', s[0], s[1], 28));
+      B.forEach(b => [-22, 0, 22].forEach((d, i) => daire(b[0] + d, b[1] - (i === 1 ? 8 : 0), 19, '#8d97bd', 0)));
+      P.forEach((q, i) => { daire(q[0], q[1], 17, RENK[i]); sik(A, i, q[0], q[1] + 42, 96); }); daire(200, 505, 30, '#ff9d3b'); yazi('🏮', 200, 505, 28); } }; }
+
+function anahtar(A) { const Y = [[104, 120], [296, 120], [104, 250], [296, 250]]; let tut, p_, t;
+  const kilit = () => ({ x: 200 + Math.sin(t * (.9 + A.seviye * .12)) * 120, y: 455 });
+  return { bilgi: 'Kulenin kapısı kilitli. Doğru cevabın yazılı olduğu anahtarı sürükle ve hareket eden kilide götür.',
+    yeni() { tut = -1; t = 0; },
+    bas(p) { tut = Y.findIndex(q => Math.abs(p.x - q[0]) < 85 && Math.abs(p.y - q[1]) < 55); p_ = p; }, surukle(p) { p_ = p; },
+    birak() { if (tut < 0) return; const i = tut, k = kilit(); tut = -1; if (dist(p_.x, p_.y, k.x, k.y) < 60) dogruMu(A, i, 'Kapı açıldı!', 'Anahtar uymadı!'); },
+    ciz(dt) { if (!A.donuk) t += dt; zemin('#4b4366'); kutu(20, 330, 360, 240, '#6b4a32', 150, 6); const k = kilit();
+      cizgi([[k.x - 16, k.y - 20], [k.x - 16, k.y - 44], [k.x + 16, k.y - 44], [k.x + 16, k.y - 20]], '#cfd8e3', 9); kutu(k.x - 30, k.y - 24, 60, 52, '#ffc23d', 10); daire(k.x, k.y - 4, 7, INKR, 0); cizgi([[k.x, k.y], [k.x, k.y + 14]], INKR, 6);
+      Y.forEach((q, i) => { const x = tut === i ? p_.x : q[0] + Math.sin(t * 2 + i) * 5, y = tut === i ? p_.y : q[1]; daire(x, y - 30, 15, RENK[i]); daire(x, y - 30, 6, '#4b4366', 0); cizgi([[x + 14, y - 30], [x + 52, y - 30], [x + 52, y - 18]], RENK[i], 9); sik(A, i, x, y + 14, 180); }); } }; }
+
+/* ================= Dosyalar ================= */
+const O = (id, ad, s, renk, f, bilgi) => ({ id, ad, s, renk, f, bilgi, hedef: 4, tur: 7 });
+const DOSYA = {
+  fen: { ad: 'Kayıp Ay Kristali', giris: 'Gece yarısı laboratuvardaki Ay Kristali yok oldu! Pencere açık, masada parlak tozlar var. Üç görevi tamamla, ipuçlarını topla ve kristali kimin aldığını bul.', supheli: ['Gece bekçisi', 'Laborant', 'Kütüphaneci', 'Bahçıvan'],
+    oyun: [O('fener', 'Karanlıkta İz', '🔦', '#2c3566', fener, 'Fenerle gizli izleri bul.'), O('ayna', 'Ay Işığı Aynası', '🪞', '#1f3b8a', ayna, 'Işığı yönlendir.'), O('kadran', 'Gizemli Kasa', '🔐', '#5a4a42', kadran, 'Kadranı çevir, kasayı aç.')] },
+  matematik: { ad: 'Müzedeki Gece', giris: 'Sayı Şehri Müzesi’nden Altın Pergel kayboldu! Bekçi yalnız bir gölge görmüş. Üç görevi tamamla, ipuçlarını topla ve gölgenin kime ait olduğunu çöz.', supheli: ['Rehber', 'Ressam', 'Saat ustası', 'Temizlik görevlisi'],
+    oyun: [O('labirent', 'Gece Müzesi', '🏛️', '#3f3a5e', labirent, 'Bekçiden saklan, kapıyı bul.'), O('lazer', 'Lazer Koridoru', '🚨', '#8d1022', lazer, 'Lazerlerin arasından geç.'), O('kablo', 'Kesik Elektrik', '🔌', '#243b36', kablo, 'Kabloyu prize ulaştır.')] },
+  turkce: { ad: 'Perili Kütüphane', giris: 'Kütüphanede her gece sayfalar kendiliğinden çevriliyor ve en eski masal kitabı kayıp! Üç görevi tamamla, ipuçlarını topla ve “hayaletin” aslında kim olduğunu bul.', supheli: ['Yaşlı şair', 'Çaycı', 'Ciltçi', 'Postacı'],
+    oyun: [O('hayalet', 'Raftaki Hayaletler', '👻', '#2a1f3d', hayalet, 'Doğru hayalete dokun.'), O('murekkep', 'Mürekkepli Notlar', '🖋️', '#6b4a32', murekkep, 'Ovala, gizli yazıyı bul.'), O('goz', 'Uyumayan Göz', '👁️', '#4a1f2e', goz, 'Göz kapalıyken kitabı çek.')] },
+  sosyal: { ad: 'Kayıp Hazine Haritası', giris: 'Ahmet dedenin sandığındaki eski haritanın yarısı kopmuş! Kumsalda taze ayak izleri var. Üç görevi tamamla, ipuçlarını topla ve haritayı kimin aldığını bul.', supheli: ['Balıkçı', 'Antikacı', 'Fener bekçisi', 'Gezgin'],
+    oyun: [O('kazi', 'Gömülü Sandık', '⛏️', '#a9743f', kazi, 'Sayılardan sandığı bul.'), O('pusula', 'Büyülü Pusula', '🧭', '#7a4a18', pusula, 'İbreyi doğru yönde durdur.'), O('kopru', 'Uçurum Köprüsü', '🌉', '#c2643a', kopru, 'Tahtayı tam ölçüde uzat.')] },
+  ingilizce: { ad: 'The Baker Street Mystery', giris: 'Sisli bir akşam, saat kulesinin anahtarı kayboldu! Geride İngilizce mesajlar bırakılmış. Üç görevi tamamla, ipuçlarını topla ve suçluyu bul.', supheli: ['Mr. Brown', 'Mrs. Green', 'Mr. White', 'Miss Black'],
+    oyun: [O('sapka', 'Three Hats… Dört Şapka', '🎩', '#3b2f2a', sapka, 'Şapkayı gözünle takip et.'), O('radyo', 'Gizli Telsiz', '📻', '#22302c', radyo, 'Frekansı bul, mesajı oku.'), O('olta', 'Şişedeki Mesaj', '🎣', '#1d5f8a', olta, 'Doğru şişeyi yakala.')] },
+  din: { ad: 'Işık Kulesinin Sırrı', giris: 'Kasabanın Işık Kulesi bu gece yanmadı. Kulenin kandili yerinde yok! Üç görevi tamamla, ipuçlarını topla ve kandili kimin, niçin aldığını öğren.', supheli: ['Marangoz', 'Fırıncı', 'Terzi', 'Demirci'],
+    oyun: [O('ucan', 'Dilek Feneri', '🏮', '#1b2350', ucan, 'Feneri pencereye uçur.'), O('yildiz', 'Yıldız Yolu', '🌟', '#101538', yildiz, 'Yıldızları toplayarak yol çiz.'), O('anahtar', 'Kule Anahtarı', '🗝️', '#4b4366', anahtar, 'Doğru anahtarı kilide götür.')] },
+};
+DOSYA.sosyal.oyun[0].ad = 'Gömülü Sandık'; DOSYA.ingilizce.oyun[0].ad = 'Dört Şapka';
+
+const OZ = [['uzun bir palto giyiyordu', 'kısa bir mont giyiyordu', 'Uzun palto', 'Kısa mont'], ['gözlüklüydü', 'gözlüksüzdü', 'Gözlüklü', 'Gözlüksüz'], ['çizmeliydi', 'spor ayakkabılıydı', 'Çizmeli', 'Spor ayakkabılı']];
+const SON = { din: s => `${s} kandili fitilini yenilemek için almış, haber vermeyi unutmuş. Kule yeniden ışıl ışıl! Ders: Bir şeyi alırken izin istemeli, kimse hakkında delilsiz hüküm vermemeliyiz.` };
+
+window.ArcadeSayfa = function ({ renk, ana, kayit, sakla }) {
+  K.durdur(); renk('#2a1f4d', '#b9a6ff');
+  const ders = window.GIZEM_DERS, D = DOSYA[ders];
+  const yeniOlay = () => { const s = [0, 1, 2].map(() => Math.random() * 2 | 0), digerleri = [0, 1, 2].map(j => s.map((v, i) => i === j ? 1 - v : v)), L = kar([s, ...digerleri]); return { ipucu: [0, 0, 0], L, suclu: L.indexOf(s), bitti: 0, yanlis: [] }; };
+  const g = kayit.gizem || (kayit.gizem = yeniOlay()); sakla();
+  const rek = kayit.gr || (kayit.gr = {});
+  const sayfa = () => {
+    const n = g.ipucu.filter(Boolean).length;
+    ana.innerHTML = `<div class="ic gz"><header class="bb"><h2>🕵️ ${D.ad}</h2><p>${D.giris}</p></header>
+<div class="arc-liste">${D.oyun.map((o, i) => `<button type="button" class="arc-kart" data-gz="${i}"><i style="background:${o.renk}">${o.s}</i><h4>${o.ad}</h4><span>${o.bilgi}<br><b>${g.ipucu[i] ? '✅ İpucu alındı' : '❓ İpucu gizli'}</b>${rek[o.id] ? '<br>Rekor: ' + rek[o.id] : ''}</span></button>`).join('')}</div>
+<button type="button" class="arc-geri">◀ Olay dosyasına dön</button><div data-oyk></div>
+<section class="gz-dosya"><h3>📁 İpuçları (${n}/3)</h3><ul>${g.ipucu.map((v, i) => `<li>${v ? 'Suçlu ' + OZ[i][g.L[g.suclu][i]] + '.' : '🔒 ' + D.oyun[i].ad + ' görevini kazan'}</li>`).join('')}</ul>
+<h3>👥 Şüpheliler</h3><div class="gz-s">${g.L.map((o, k) => `<button type="button" data-su="${k}" class="${g.yanlis.includes(k) ? 'elendi' : ''}${g.bitti && k === g.suclu ? ' suclu' : ''}" ${n < 3 || g.bitti || g.yanlis.includes(k) ? 'disabled' : ''}><b>${D.supheli[k]}</b><span>${o.map((v, i) => OZ[i][v + 2]).join(' · ')}</span></button>`).join('')}</div>
+<p class="gz-not">${g.bitti ? '🎉 <b>Dosya çözüldü!</b> ' + (SON[ders] || (s => `${s} suçunu kabul etti ve kayıp eşya yerine kondu. Harika bir dedektifsin!`))(D.supheli[g.suclu]) : n < 3 ? '3 ipucunu da topla, sonra suçluyu seç.' : g.yanlis.length ? 'Bu kişi ipuçlarına uymuyor. İpuçlarını tekrar oku!' : 'İpuçlarını oku ve suçluya dokun.'}</p>${g.bitti ? '<button type="button" class="dev" data-yeniolay>Yeni olay başlat</button>' : ''}</section>
+<div class="alt"><button data-git="kapak">Kapağa dön</button><button class="dev" data-git="prova">Büyük prova</button></div></div>`;
+    ana.querySelectorAll('[data-gz]').forEach(b => b.onclick = () => oyna(+b.dataset.gz));
+    ana.querySelector('.arc-geri').onclick = () => { K.durdur(); sayfa(); };
+    ana.querySelectorAll('[data-su]').forEach(b => b.onclick = () => { const k = +b.dataset.su; if (k === g.suclu) g.bitti = 1; else g.yanlis.push(k); sakla(); sayfa(); });
+    const y = ana.querySelector('[data-yeniolay]'); if (y) y.onclick = () => { Object.assign(g, yeniOlay()); sakla(); sayfa(); };
+  };
+  const oyna = i => {
+    const o = D.oyun[i]; ana.querySelector('.gz').classList.add('arc-oynuyor');
+    o.sonucEk = d => d >= o.hedef ? `<p class="iyi"><b>🔎 İPUCU:</b> Suçlu ${OZ[i][g.L[g.suclu][i]]}.</p><p>“Olay dosyasına dön”e bas.</p>` : `<p>İpucu için ${o.hedef} doğru gerekli. Tekrar dene!</p>`;
+    K.baslat(ana.querySelector('[data-oyk]'), o, (puan, dogru) => { if (dogru >= o.hedef) { g.ipucu[i] = 1; } const r = puan > (rek[o.id] || 0); if (r) rek[o.id] = puan; sakla(); return r; });
+  };
+  sayfa();
+};
+const stil = document.createElement('style');
+stil.textContent = `.arc-oynuyor .gz-dosya,.arc-oynuyor .alt{display:none}.gz-dosya{background:#fff;color:#1d1630;border:4px solid #1d1630;border-radius:16px;padding:12px 16px;margin:16px 0;box-shadow:5px 5px 0 #1d1630}.gz-dosya ul{padding-left:18px}.gz-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.gz-s button{font:inherit;color:#1d1630;background:#fff4c2;border:3px solid #1d1630;border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column}.gz-s button:disabled{cursor:default;opacity:.9}.gz-s button span{font-size:13px}.gz-s .elendi{background:#ddd;text-decoration:line-through;opacity:.6}.gz-s .suclu{background:#a6f07a}`;
+document.head.appendChild(stil);
 if (location.hash === '#oyunlar') dispatchEvent(new HashChangeEvent('hashchange'));
 })();
 
