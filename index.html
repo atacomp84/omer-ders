@@ -32,11 +32,12 @@ h2{color:#fff;font-size:clamp(30px,5vw,46px);-webkit-text-stroke:7px var(--k);pa
 a.k:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--k)}a.k:focus-visible{outline:4px solid #25b8ff;outline-offset:3px}
 div.k{opacity:.72}div.k b{background:#e9e5f2}
 footer{color:#fff;text-align:center;padding:0 16px 30px;font-size:15px}
+.vid{margin:0;border:5px solid #1d1630;background:#fff;box-shadow:6px 6px 0 rgba(29,22,48,.55);max-width:760px;color:#1d1630}.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}.vid figcaption{border-top:4px solid #1d1630;padding:8px 12px;font-weight:700}
 </style>
 </head>
 <body>
 <header><h1>Ömer Ders Çalışma</h1><br><p>5. sınıf · Çizgi romanla sınava hazırlık</p><div id="r"></div></header>
-<main><h2>Dersler</h2><div class="d" id="d"></div></main>
+<main><h2>Dersler</h2><div class="d" id="d"></div><h2 id="video" style="margin-top:28px">Genel özet videosu</h2><figure class="vid"><video controls playsinline preload="none" poster="video/genel-ozet.jpg" width="1280" height="720"><source src="video/genel-ozet.mp4" type="video/mp4"></video><figcaption>6 dersin kısa tekrarı · 8 dakika</figcaption></figure></main>
 <footer>Yeni ders eklemek için: dersin klasörünü oluştur, içine index.html koy, bu sayfadaki listeye bir satır ekle.</footer>
 <script>
 // Çizim kütüphanesi: karakterler, araçlar ve sahne parçaları (hepsi SVG metni döndürür)
