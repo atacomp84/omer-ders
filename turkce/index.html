@@ -1049,28 +1049,49 @@ const dogruMu = (A, i, iyi, kotu) => A.bitir(i === A.soru.dogru, i === A.soru.do
 const sik = (A, i, x, y, g = 160, c) => etiket(A.soru.sec[i], x, y, g, c || RENK[i], 14);
 
 /* ================= FEN: Kayıp Ay Kristali ================= */
-function fener(A) { const Y = [[100, 110], [300, 190], [105, 310], [295, 400]]; let l, yer;
-  return { bilgi: 'Karanlık laboratuvar! Feneri parmağınla gezdir, gizli ayak izlerini bul. Doğru izin üstündeyken “İZİ AL”a bas.',
-    yeni() { l = { x: 200, y: 250 }; yer = kar(Y); },
-    bas(p) { if (icinde(p)) { const i = yer.findIndex(q => dist(q[0], q[1], l.x, l.y) < 75); if (i >= 0) dogruMu(A, i, 'Doğru iz!', 'Bu iz yanıltmacaydı!'); } else l = p; },
-    surukle(p) { if (p.y < 480) l = p; },
-    ciz() { zemin('#2c3566'); const X = K.ctx(); for (let x = 20; x < W; x += 60) kutu(x, 440, 36, 30, '#56608f', 4);
-      yer.forEach((q, i) => { daire(q[0] - 10, q[1] - 34, 8, '#d9e4ff', 2); daire(q[0] + 10, q[1] - 24, 8, '#d9e4ff', 2); sik(A, i, q[0], q[1] + 8, 170); });
-      const r = 105 - A.seviye * 6, g = X.createRadialGradient(l.x, l.y, r * .55, l.x, l.y, r); g.addColorStop(0, 'rgba(8,8,24,0)'); g.addColorStop(1, 'rgba(8,8,24,.98)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-      daire(l.x, l.y, r * .55, 'rgba(255,240,150,.08)', 0); dugme('🔦 İZİ AL'); } }; }
+function zipla(A) { let x, y, vy, hx, kam, P, dusus, meteor, t, sersem; const TEPE = -640;
+  const basa = () => { x = 200; y = 500; vy = -470; hx = 200; kam = 0; sersem = 0; };
+  return { bilgi: 'Ay’da yerçekimi az: dedektif kendiliğinden zıplar! Parmağınla sağa sola yönlendir, taşlara basarak tırman ve en tepede DOĞRU cevabın basamağına kon. Göktaşına çarpma!',
+    yeni() { basa(); dusus = 0; t = 0; P = [{ x: 200, y: 520, g: 400 }]; let px = 200; for (let k = 1; k <= 12; k++) { px = sinir(px + (Math.random() < .5 ? -1 : 1) * (60 + Math.random() * 80), 50, 350); P.push({ x: px, y: 520 - k * 90, g: 88, k: k % 4 === 2 ? 45 : 0, f: Math.random() * 6 }); } meteor = [{ y: 160, f: 0, h: .9 }, { y: -260, f: 2, h: 1.2 }]; },
+    bas(p) { hx = p.x; }, surukle(p) { hx = p.x; }, tus(k) { if (k === 'ArrowLeft') hx -= 55; if (k === 'ArrowRight') hx += 55; },
+    ciz(dt) {
+      if (!A.donuk) { t += dt; sersem -= dt; if (sersem <= 0) x += sinir(hx - x, -330 * dt, 330 * dt); x = sinir(x, 16, 384);
+        const oy = y; vy += 720 * dt; y += vy * dt;
+        P.forEach(q => { if (q.k) q.cx = q.x + Math.sin(t * 1.6 + q.f) * q.k; const qx = q.cx ?? q.x; if (vy > 0 && sersem <= 0 && oy + 24 <= q.y && y + 24 >= q.y && Math.abs(x - qx) < q.g / 2 + 10) { y = q.y - 24; vy = -470; bip(330, .08, 'triangle', .08, 660); } });
+        if (vy > 0 && sersem <= 0 && oy + 24 <= TEPE && y + 24 >= TEPE) { const i = Math.floor(x / 100); y = TEPE - 24; dogruMu(A, sinir(i, 0, 3), 'Kristalin izine ulaştın!', 'Yanlış basamak!'); }
+        meteor.forEach(m => { m.x = 200 + Math.sin(t * m.h + m.f) * 175; if (sersem <= 0 && dist(x, y, m.x, m.y) < 30) { sersem = .5; vy = 120; uzul(); } });
+        kam += (Math.min(0, y - 300) - kam) * Math.min(1, dt * 6);
+        if (y - kam > H + 30) { if (++dusus >= 3) A.bitir(false, 'Boşluğa düştün!', true); else { uzul(); basa(); } } }
+      zemin('#0d1033'); for (let i = 0; i < 45; i++) daire((i * 89) % W, (((i * 67 - kam * .3) % H) + H) % H, 1.4, '#fff', 0);
+      const X = K.ctx(); X.save(); X.translate(0, -kam);
+      daire(320, -430, 46, '#f4f1de'); daire(305, -440, 9, '#d8d4bd', 0); daire(335, -415, 12, '#d8d4bd', 0);
+      P.forEach(q => { const qx = q.cx ?? q.x; kutu(qx - q.g / 2, q.y, q.g, 16, q.k ? '#8fe6ff' : '#b9b4c9', 8); });
+      [0, 1, 2, 3].forEach(i => { kutu(i * 100 + 4, TEPE, 92, 18, RENK[i], 7); sik(A, i, i * 100 + 50, TEPE + 52, 98); });
+      meteor.forEach(m => { daire(m.x, m.y, 15, '#a8674a'); daire(m.x - 4, m.y - 3, 4, '#7d4a35', 0); });
+      if (sersem > 0) yazi('💫', x, y - 40, 22); omer(x, y - 8, .85); X.restore();
+      yazi('Düşme: ' + '🔴'.repeat(dusus) + '⚪'.repeat(3 - dusus), 90, 22, 15, '#fff', INKR); } }; }
 
-function ayna(A) { const M = { x: 200, y: 390 }; let aci, t, isin;
-  const yer = i => ({ x: [62, 154, 246, 338][i] + Math.sin(t * .9 + i) * 14, y: i % 2 ? 90 : 170 });
-  const ayarla = p => { aci = sinir(Math.atan2(p.y - M.y, p.x - M.x), -Math.PI + .25, -.25); };
-  return { bilgi: 'Ay ışığını aynayla yönlendir! Parmağını sürükleyip aynayı çevir, doğru alıcıya nişan alınca “IŞINLA”ya bas.',
-    yeni() { aci = -Math.PI / 2; t = 0; isin = 0; },
-    bas(p) { if (icinde(p)) { const dx = Math.cos(aci), dy = Math.sin(aci); const i = [0, 1, 2, 3].find(i => { const q = yer(i), u = (q.x - M.x) * dx + (q.y - M.y) * dy; return Math.abs((q.x - M.x) * dy - (q.y - M.y) * dx) < 24 && u > 0; });
-        isin = 1; bip(900, .2, 'sine', .08, 1400); if (i === undefined) A.bitir(false, 'Işın boşa gitti!', true); else dogruMu(A, i, 'Kristal parladı!', 'Yanlış alıcı!'); } else if (p.y < 480) ayarla(p); },
-    surukle(p) { if (p.y < 480) ayarla(p); },
-    ciz(dt) { if (!A.donuk) t += dt; zemin('#131a44'); const X = K.ctx(); for (let i = 0; i < 30; i++) daire((i * 97) % W, (i * 61) % H, 1.5, '#fff', 0); daire(45, 440, 26, '#f4f1de');
-      cizgi([[60, 432], [M.x, M.y]], '#fff6a8', 5); X.setLineDash(isin ? [] : [8, 9]); cizgi([[M.x, M.y], [M.x + Math.cos(aci) * (isin ? 420 : 130), M.y + Math.sin(aci) * (isin ? 420 : 130)]], '#fff6a8', isin ? 7 : 3); X.setLineDash([]);
-      for (let i = 0; i < 4; i++) { const q = yer(i); daire(q.x, q.y, 20, '#8fe6ff'); daire(q.x, q.y, 7, '#1d6f9c', 0); sik(A, i, q.x, q.y + 44, 94); }
-      X.save(); X.translate(M.x, M.y); X.rotate(aci + Math.PI / 2); kutu(-34, -6, 68, 12, '#cfe9ff', 5); X.restore(); dugme('✨ IŞINLA'); } }; }
+function kirici(A) { const CX = [58, 153, 247, 342], CY = 62; let px, b, tas, can, bekle;
+  const yeniTop = () => { b = null; bekle = true; };
+  return { bilgi: 'Kristal hırsızı kayaların arkasına saklandı! Raketi parmağınla sürükle, bırakınca top fırlar. Kayaları kır ve DOĞRU cevabın kristaline vur. 3 topun var.',
+    yeni() { px = 200; can = 3; yeniTop(); tas = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) tas.push({ x: 8 + c * 48, y: 175 + r * 30, r }); },
+    bas(p) { px = p.x; }, surukle(p) { px = p.x; },
+    birak() { if (bekle && can > 0) { bekle = false; const a = -Math.PI / 2 + (Math.random() - .5) * .9, v = 340 + A.seviye * 12; b = { x: px, y: 500, vx: Math.cos(a) * v, vy: Math.sin(a) * v }; bip(500, .08); } },
+    tus(k) { if (k === 'ArrowLeft') px -= 30; if (k === 'ArrowRight') px += 30; if (k === ' ') this.birak(); },
+    ciz(dt) { px = sinir(px, 46, 354);
+      if (b && !A.donuk) for (let n = 0; n < 4 && b && !A.donuk; n++) { const d = dt / 4; b.x += b.vx * d; b.y += b.vy * d;
+        if (b.x < 9 && b.vx < 0 || b.x > W - 9 && b.vx > 0) b.vx *= -1; if (b.y < 9 && b.vy < 0) b.vy *= -1;
+        if (b.vy > 0 && b.y > 505 && b.y < 522 && Math.abs(b.x - px) < 52) { const v = Math.hypot(b.vx, b.vy), a = -Math.PI / 2 + sinir((b.x - px) / 52, -1, 1) * 1.05; b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; bip(260, .05); }
+        const j = tas.findIndex(q => b.x > q.x - 8 && b.x < q.x + 50 && b.y > q.y - 8 && b.y < q.y + 32);
+        if (j >= 0) { const q = tas[j]; if (b.x < q.x || b.x > q.x + 42) b.vx *= -1; else b.vy *= -1; tas.splice(j, 1); A.puanEkle(5); bip(700, .04, 'square', .04); }
+        const i = CX.findIndex(cx => dist(b.x, b.y, cx, CY) < 34);
+        if (i >= 0) { dogruMu(A, i, 'Kristal senin!', 'Sahte kristal!'); b = null; }
+        else if (b.y > H + 12) { can--; uzul(); if (can <= 0) { b = null; A.bitir(false, 'Topların bitti!', true); } else yeniTop(); } }
+      zemin('#1a1436'); const X = K.ctx();
+      CX.forEach((cx, i) => { X.beginPath(); X.moveTo(cx, CY - 30); X.lineTo(cx + 26, CY - 6); X.lineTo(cx, CY + 30); X.lineTo(cx - 26, CY - 6); X.closePath(); X.fillStyle = RENK[i]; X.fill(); X.lineWidth = 3; X.strokeStyle = '#fff'; X.stroke(); sik(A, i, cx, CY + 58 + (i % 2) * 40, 108); });
+      tas.forEach(q => kutu(q.x, q.y, 42, 24, ['#a8674a', '#8d7b9b', '#6f8a8f', '#9b8a5f'][q.r], 7));
+      kutu(px - 46, 512, 92, 16, '#ffd21f', 8); if (b) daire(b.x, b.y, 9, '#fff'); else if (bekle && can > 0) { daire(px, 500, 9, '#fff'); yazi('Sürükle ve bırak!', 200, 420, 20, '#fff', INKR); }
+      yazi('Top: ' + '⚪'.repeat(can), 52, 546, 15, '#fff'); } }; }
 
 function kadran(A) { const C = { x: 200, y: 285 }; let don, son;
   const ustteki = () => ((Math.round(-don / (Math.PI / 2)) % 4) + 4) % 4;
@@ -1261,7 +1282,7 @@ function anahtar(A) { const Y = [[104, 120], [296, 120], [104, 250], [296, 250]]
 const O = (id, ad, s, renk, f, bilgi) => ({ id, ad, s, renk, f, bilgi, hedef: 4, tur: 7 });
 const DOSYA = {
   fen: { ad: 'Kayıp Ay Kristali', giris: 'Gece yarısı laboratuvardaki Ay Kristali yok oldu! Pencere açık, masada parlak tozlar var. Üç görevi tamamla, ipuçlarını topla ve kristali kimin aldığını bul.', supheli: ['Gece bekçisi', 'Laborant', 'Kütüphaneci', 'Bahçıvan'],
-    oyun: [O('fener', 'Karanlıkta İz', '🔦', '#2c3566', fener, 'Fenerle gizli izleri bul.'), O('ayna', 'Ay Işığı Aynası', '🪞', '#1f3b8a', ayna, 'Işığı yönlendir.'), O('kadran', 'Gizemli Kasa', '🔐', '#5a4a42', kadran, 'Kadranı çevir, kasayı aç.')] },
+    oyun: [O('zipla', 'Ay Zıplayışı', '🌕', '#2c3566', zipla, 'Zıpla, tırman, doğru basamağa kon.'), O('kirici', 'Kristal Kırıcı', '💎', '#1f3b8a', kirici, 'Kayaları kır, kristale ulaş.'), O('kadran', 'Gizemli Kasa', '🔐', '#5a4a42', kadran, 'Kadranı çevir, kasayı aç.')] },
   matematik: { ad: 'Müzedeki Gece', giris: 'Sayı Şehri Müzesi’nden Altın Pergel kayboldu! Bekçi yalnız bir gölge görmüş. Üç görevi tamamla, ipuçlarını topla ve gölgenin kime ait olduğunu çöz.', supheli: ['Rehber', 'Ressam', 'Saat ustası', 'Temizlik görevlisi'],
     oyun: [O('labirent', 'Gece Müzesi', '🏛️', '#3f3a5e', labirent, 'Bekçiden saklan, kapıyı bul.'), O('lazer', 'Lazer Koridoru', '🚨', '#8d1022', lazer, 'Lazerlerin arasından geç.'), O('kablo', 'Kesik Elektrik', '🔌', '#243b36', kablo, 'Kabloyu prize ulaştır.')] },
   turkce: { ad: 'Perili Kütüphane', giris: 'Kütüphanede her gece sayfalar kendiliğinden çevriliyor ve en eski masal kitabı kayıp! Üç görevi tamamla, ipuçlarını topla ve “hayaletin” aslında kim olduğunu bul.', supheli: ['Yaşlı şair', 'Çaycı', 'Ciltçi', 'Postacı'],
@@ -1278,6 +1299,7 @@ DOSYA.sosyal.oyun[0].ad = 'Gömülü Sandık'; DOSYA.ingilizce.oyun[0].ad = 'Dö
 const OZ = [['uzun bir palto giyiyordu', 'kısa bir mont giyiyordu', 'Uzun palto', 'Kısa mont'], ['gözlüklüydü', 'gözlüksüzdü', 'Gözlüklü', 'Gözlüksüz'], ['çizmeliydi', 'spor ayakkabılıydı', 'Çizmeli', 'Spor ayakkabılı']];
 const SON = { din: s => `${s} kandili fitilini yenilemek için almış, haber vermeyi unutmuş. Kule yeniden ışıl ışıl! Ders: Bir şeyi alırken izin istemeli, kimse hakkında delilsiz hüküm vermemeliyiz.` };
 
+if (!DOSYA[window.GIZEM_DERS]) return;
 window.ArcadeSayfa = function ({ renk, ana, kayit, sakla }) {
   K.durdur(); renk('#2a1f4d', '#b9a6ff');
   const ders = window.GIZEM_DERS, D = DOSYA[ders];
@@ -1288,25 +1310,31 @@ window.ArcadeSayfa = function ({ renk, ana, kayit, sakla }) {
     const n = g.ipucu.filter(Boolean).length;
     ana.innerHTML = `<div class="ic gz"><header class="bb"><h2>🕵️ ${D.ad}</h2><p>${D.giris}</p></header>
 <div class="arc-liste">${D.oyun.map((o, i) => `<button type="button" class="arc-kart" data-gz="${i}"><i style="background:${o.renk}">${o.s}</i><h4>${o.ad}</h4><span>${o.bilgi}<br><b>${g.ipucu[i] ? '✅ İpucu alındı' : '❓ İpucu gizli'}</b>${rek[o.id] ? '<br>Rekor: ' + rek[o.id] : ''}</span></button>`).join('')}</div>
-<button type="button" class="arc-geri">◀ Olay dosyasına dön</button><div data-oyk></div>
+<button type="button" class="arc-geri">◀ Bütün oyunlar</button><div data-oyk></div>
 <section class="gz-dosya"><h3>📁 İpuçları (${n}/3)</h3><ul>${g.ipucu.map((v, i) => `<li>${v ? 'Suçlu ' + OZ[i][g.L[g.suclu][i]] + '.' : '🔒 ' + D.oyun[i].ad + ' görevini kazan'}</li>`).join('')}</ul>
 <h3>👥 Şüpheliler</h3><div class="gz-s">${g.L.map((o, k) => `<button type="button" data-su="${k}" class="${g.yanlis.includes(k) ? 'elendi' : ''}${g.bitti && k === g.suclu ? ' suclu' : ''}" ${n < 3 || g.bitti || g.yanlis.includes(k) ? 'disabled' : ''}><b>${D.supheli[k]}</b><span>${o.map((v, i) => OZ[i][v + 2]).join(' · ')}</span></button>`).join('')}</div>
 <p class="gz-not">${g.bitti ? '🎉 <b>Dosya çözüldü!</b> ' + (SON[ders] || (s => `${s} suçunu kabul etti ve kayıp eşya yerine kondu. Harika bir dedektifsin!`))(D.supheli[g.suclu]) : n < 3 ? '3 ipucunu da topla, sonra suçluyu seç.' : g.yanlis.length ? 'Bu kişi ipuçlarına uymuyor. İpuçlarını tekrar oku!' : 'İpuçlarını oku ve suçluya dokun.'}</p>${g.bitti ? '<button type="button" class="dev" data-yeniolay>Yeni olay başlat</button>' : ''}</section>
+<h3 class="gz-bas">🎮 Klasik oyunlar</h3><div class="arc-liste">${window.Arcade.OYNA.map((o, i) => `<button type="button" class="arc-kart" data-eski="${i}"><i style="background:${o.renk}">${o.s}</i><h4>${o.ad}</h4><span>${o.bilgi}<br>${(kayit.o || {})['a_' + o.id] ? '<b>Rekor: ' + kayit.o['a_' + o.id] + '</b>' : 'Henüz oynamadın'}</span></button>`).join('')}</div>
 <div class="alt"><button data-git="kapak">Kapağa dön</button><button class="dev" data-git="prova">Büyük prova</button></div></div>`;
     ana.querySelectorAll('[data-gz]').forEach(b => b.onclick = () => oyna(+b.dataset.gz));
+    ana.querySelectorAll('[data-eski]').forEach(b => b.onclick = () => {
+      const o = window.Arcade.OYNA[+b.dataset.eski]; ana.querySelector('.gz').classList.add('arc-oynuyor');
+      K.baslat(ana.querySelector('[data-oyk]'), o, puan => { const R = kayit.o || (kayit.o = {}), yeni = puan > (R['a_' + o.id] || 0); if (yeni) { R['a_' + o.id] = puan; sakla(); } return yeni; });
+      scrollTo(0, 0);
+    });
     ana.querySelector('.arc-geri').onclick = () => { K.durdur(); sayfa(); };
     ana.querySelectorAll('[data-su]').forEach(b => b.onclick = () => { const k = +b.dataset.su; if (k === g.suclu) g.bitti = 1; else g.yanlis.push(k); sakla(); sayfa(); });
     const y = ana.querySelector('[data-yeniolay]'); if (y) y.onclick = () => { Object.assign(g, yeniOlay()); sakla(); sayfa(); };
   };
   const oyna = i => {
     const o = D.oyun[i]; ana.querySelector('.gz').classList.add('arc-oynuyor');
-    o.sonucEk = d => d >= o.hedef ? `<p class="iyi"><b>🔎 İPUCU:</b> Suçlu ${OZ[i][g.L[g.suclu][i]]}.</p><p>“Olay dosyasına dön”e bas.</p>` : `<p>İpucu için ${o.hedef} doğru gerekli. Tekrar dene!</p>`;
+    o.sonucEk = d => d >= o.hedef ? `<p class="iyi"><b>🔎 İPUCU:</b> Suçlu ${OZ[i][g.L[g.suclu][i]]}.</p><p>“Bütün oyunlar”a bas.</p>` : `<p>İpucu için ${o.hedef} doğru gerekli. Tekrar dene!</p>`;
     K.baslat(ana.querySelector('[data-oyk]'), o, (puan, dogru) => { if (dogru >= o.hedef) { g.ipucu[i] = 1; } const r = puan > (rek[o.id] || 0); if (r) rek[o.id] = puan; sakla(); return r; });
   };
   sayfa();
 };
 const stil = document.createElement('style');
-stil.textContent = `.arc-oynuyor .gz-dosya,.arc-oynuyor .alt{display:none}.gz-dosya{background:#fff;color:#1d1630;border:4px solid #1d1630;border-radius:16px;padding:12px 16px;margin:16px 0;box-shadow:5px 5px 0 #1d1630}.gz-dosya ul{padding-left:18px}.gz-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.gz-s button{font:inherit;color:#1d1630;background:#fff4c2;border:3px solid #1d1630;border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column}.gz-s button:disabled{cursor:default;opacity:.9}.gz-s button span{font-size:13px}.gz-s .elendi{background:#ddd;text-decoration:line-through;opacity:.6}.gz-s .suclu{background:#a6f07a}`;
+stil.textContent = `.arc-oynuyor .gz-dosya,.arc-oynuyor .gz-bas,.arc-oynuyor .alt{display:none}.gz-bas{margin:18px 0 0;text-align:center;color:#fff}.gz-dosya{background:#fff;color:#1d1630;border:4px solid #1d1630;border-radius:16px;padding:12px 16px;margin:16px 0;box-shadow:5px 5px 0 #1d1630}.gz-dosya ul{padding-left:18px}.gz-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.gz-s button{font:inherit;color:#1d1630;background:#fff4c2;border:3px solid #1d1630;border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column}.gz-s button:disabled{cursor:default;opacity:.9}.gz-s button span{font-size:13px}.gz-s .elendi{background:#ddd;text-decoration:line-through;opacity:.6}.gz-s .suclu{background:#a6f07a}`;
 document.head.appendChild(stil);
 if (location.hash === '#oyunlar') dispatchEvent(new HashChangeEvent('hashchange'));
 })();
