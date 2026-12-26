@@ -152,10 +152,10 @@ const svg = (ic, h = 280, w = 400) => `<svg viewBox="0 0 ${w} ${h}" role="img" a
 
 /* ---------- Aile ---------- */
 const AILE = {
-  omer:   { ad: 'Ömer',     L: 42, T: 44, W: 19, H: 1.02, ten: '#ffd2a8', ust: '#f0373f', alt: '#2f6fd0', ayak: '#fff', renk: '#f0373f' },
+  omer:   { ad: 'Ömer',     L: 42, T: 44, W: 19, H: 1.02, ten: '#ffd2a8', ust: '#3d5a86', alt: '#262a3a', ayak: '#24242c', renk: '#f0373f' },
   azra:   { ad: 'Azra',     L: 60, T: 50, W: 18, H: .97,  ten: '#ffd6b2', ust: '#8a4fe0', alt: '#33405f', ayak: '#ff7ab8', renk: '#7a3fd4' },
-  merve:  { ad: 'Merve anne', L: 70, T: 56, W: 19, H: .95, ten: '#ffd9ba', ust: '#ff8a2b', alt: '#0f8a86', ayak: '#b5304a', renk: '#d9650a', etek: 1 },
-  atakan: { ad: 'Atakan baba', L: 74, T: 62, W: 25, H: .97, ten: '#f4c096', ust: '#1aa39c', alt: '#3b3550', ayak: '#6b4326', renk: '#0b7d78' },
+  merve:  { ad: 'Merve anne', L: 70, T: 56, W: 19, H: .95, ten: '#ffd9ba', ust: '#f7f8fc', alt: '#2f4a78', ayak: '#b5304a', renk: '#d9650a' },
+  atakan: { ad: 'Atakan baba', L: 74, T: 62, W: 25, H: .97, ten: '#f0bd92', ust: '#343440', alt: '#3f5273', ayak: '#6b4326', renk: '#0b7d78' },
   oya:    { ad: 'Oya babaanne', L: 52, T: 52, W: 23, H: .97, ten: '#ffdcc2', ust: '#2f9e57', alt: '#a8326b', ayak: '#5d3a78', renk: '#a8326b', etek: 1 },
   dede:   { ad: 'Ahmet dede', L: 60, T: 58, W: 25, H: .98, ten: '#f8cba6', ust: '#fff3dc', alt: '#6d5138', ayak: '#3a2a20', renk: '#7a4a18' },
   kk:     { ad: 'Karmakarış', renk: '#c2188f' },
@@ -163,32 +163,32 @@ const AILE = {
 const uzuv = (d, w, c) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 function yuz(n, yz, bak) {
-  const kas = { dede: '#fff', oya: '#b9b4c4', merve: '#7a3416', atakan: '#2b1a14', azra: '#4a2615', omer: '#4d2a14' }[n];
+  const kas = { dede: '#fff', oya: '#b9b4c4', merve: '#5a3822', atakan: '#170f0c', azra: '#4a2615', omer: '#1d1210' }[n];
   const e = (x, mod) => mod === 'arc' ? cz(`M${x - 7},-2 Q${x},-13 ${x + 7},-2`, INK, 3.6)
     : mod === 'wink' ? cz(`M${x - 7},-4 L${x + 7},-4`, INK, 3.6)
     : mod === 'kapali' ? cz(`M${x - 7},-5 Q${x},3 ${x + 7},-5`, INK, 3.4)
-    : el(x, -5, mod === 'wow' ? 9 : 7.5, mod === 'wow' ? 11 : 9, '#fff', 2.5) + ci(x + bak * 3, -4, mod === 'wow' ? 4 : 4.8, INK, 0) + ci(x + bak * 3 + 1.6, -6.4, 1.7, '#fff', 0);
+    : el(x, -5, mod === 'wow' ? 9 : 7.5, mod === 'wow' ? 11 : 9, '#fff', 2.5) + ci(x + bak * 3, -4, mod === 'wow' ? 4 : 4.8, { merve: '#4f7fa8', atakan: '#4a2a18', omer: '#3a2015' }[n] || INK, 0) + (n === 'merve' ? ci(x + bak * 3, -4, 2, INK, 0) : '') + ci(x + bak * 3 + 1.6, -6.4, 1.7, '#fff', 0);
   const gz = { normal: ['n', 'n'], mutlu: ['arc', 'arc'], wow: ['wow', 'wow'], goz: ['n', 'wink'], kizgin: ['n', 'n'], uzgun: ['n', 'n'], huzur: ['kapali', 'kapali'] }[yz] || ['n', 'n'];
   const br = { kizgin: ['M-20,-20L-6,-14', 'M20,-20L6,-14'], wow: ['M-20,-23Q-12,-29 -5,-23', 'M20,-23Q12,-29 5,-23'], uzgun: ['M-20,-14L-7,-20', 'M20,-14L7,-20'] }[yz] || ['M-19,-17Q-12,-22 -5,-18', 'M19,-17Q12,-22 5,-18'];
   const ag = { normal: pa('M-8,15 Q0,23 9,14', 'none', 3), goz: pa('M-8,15 Q2,24 10,13', 'none', 3), mutlu: pa('M-11,12 Q0,16 11,12 Q9,28 0,28 Q-9,28 -11,12Z', '#8d1f33', 2.6) + `<path d="M-6,25 Q0,19 6,25 Q0,29 -6,25" fill="#ff7d8c"/>`,
     wow: el(0, 20, 6, 8, '#8d1f33', 2.6), kizgin: pa('M-9,20 Q0,12 9,20', 'none', 3), uzgun: pa('M-8,22 Q0,14 8,22', 'none', 3), huzur: pa('M-7,16 Q0,21 7,16', 'none', 3) }[yz] || '';
   let o = `<ellipse cx="-20" cy="9" rx="6.5" ry="4" fill="#ff7a6b" opacity=".45"/><ellipse cx="20" cy="9" rx="6.5" ry="4" fill="#ff7a6b" opacity=".45"/>`;
-  if (n === 'atakan') o += pa('M-31,-3 C-31,24 -16,37 0,37 C16,37 31,24 31,-3 C27,9 21,11 13,9 C6,6 -6,6 -13,9 C-21,11 -27,9 -31,-3Z', '#3a241b', 2.4) + `<path d="M-11,12 Q0,9 11,12 Q10,26 0,26 Q-10,26 -11,12Z" fill="#f4c096"/>`;
+  if (n === 'atakan') o += `<path d="M-30,6 C-28,26 -16,34 0,34 C16,34 28,26 30,6 C22,20 -22,20 -30,6Z" fill="#3a2a22" opacity=".22"/>` + pa('M-14,27 Q0,23 14,27 C15,37 9,45 0,46 C-9,45 -15,37 -14,27Z', '#1e1512', 2.4) + pa('M-3,23 L3,23 L2,28 L-2,28Z', '#1e1512', 1);
   o += e(-12, gz[0]) + e(12, gz[1]) + cz(br[0], kas === '#fff' ? '#fff' : kas, 4) + cz(br[1], kas === '#fff' ? '#fff' : kas, 4);
   if (n === 'azra' || n === 'merve') o += (gz[0] === 'n' || gz[0] === 'wow') ? cz('M-20,-9L-24,-13M20,-9L24,-13', INK, 2.6) : '';
   if (n === 'dede' || n === 'oya') { const c = n === 'dede' ? '#c9922b' : '#d8264f'; o += `<circle cx="-12.5" cy="-4" r="12.5" fill="#bfe9ff" fill-opacity=".28" stroke="${c}" stroke-width="3"/><circle cx="12.5" cy="-4" r="12.5" fill="#bfe9ff" fill-opacity=".28" stroke="${c}" stroke-width="3"/>` + cz('M-1,-5L1,-5', c, 3); }
   o += pa('M-2,4 Q4,8 -1,10', 'none', 2.6) + ag;
+  if (n === 'atakan') o += pa('M0,8 C7,5 16,7 22,16 C14,15 7,14 0,12 C-7,14 -14,15 -22,16 C-16,7 -7,5 0,8Z', '#1e1512', 2);
   if (n === 'dede') o += pa('M0,9 C8,5 20,8 25,17 C16,20 6,19 0,15 C-6,19 -16,20 -25,17 C-20,8 -8,5 0,9Z', '#fff', 2.6);
   return o;
 }
 const SAC = {
-  omer: ['', pa('M-34,0 C-43,-32 -24,-52 0,-48 C4,-60 20,-58 17,-49 C38,-46 41,-20 34,0 C32,-10 29,-17 23,-21 C15,-13 5,-19 2,-25 C-4,-14 -18,-13 -24,-19 C-29,-13 -31,-8 -34,0Z', '#6b3a1c') + cz('M-20,-38Q-10,-44 2,-42', '#a8683a', 4) +
-    cz('M-35,-25Q0,-42 35,-25', INK, 12) + cz('M-35,-25Q0,-42 35,-25', '#ffb400', 7) + ci(-12, -34, 10.5, '#ffb400') + ci(12, -34, 10.5, '#ffb400') + ci(-12, -34, 6, '#6fe0ff', 2) + ci(12, -34, 6, '#6fe0ff', 2) + cz('M-15,-36l4,-2M9,-36l4,-2', '#fff', 2.4)],
+  omer: ['', pa('M-35,4 C-45,-34 -24,-52 2,-50 C30,-51 44,-30 36,2 C32,-8 31,-14 27,-18 C22,-10 8,-9 -6,-11 C4,-15 10,-20 13,-27 C0,-15 -16,-10 -27,-10 C-31,-6 -33,-2 -35,4Z', '#1f1411') + cz('M-22,-36Q-6,-46 16,-41', '#5a3b30', 4)],
   azra: [pa('M18,-36 C60,-56 74,-4 54,34 C52,12 42,-8 24,-18Z', '#5b2f17') + cz('M36,-34C54,-26 56,-6 54,8', '#8c5530', 4),
     pa('M-34,5 C-43,-36 -18,-49 2,-48 C30,-49 41,-26 34,5 C33,-12 27,-22 14,-29 C2,-13 -20,-9 -27,-12 C-31,-8 -33,-2 -34,5Z', '#5b2f17') + cz('M-20,-34Q-8,-43 6,-41', '#8c5530', 4) + ci(26, -30, 6, '#ff5fa8')],
-  merve: [pa('M-38,-8 C-46,-54 46,-54 38,-8 C48,14 40,34 46,52 C34,60 22,54 0,54 C-22,54 -34,60 -46,52 C-40,34 -48,14 -38,-8Z', '#a34a1e'),
-    pa('M-34,8 C-43,-34 -20,-49 0,-47 C20,-49 43,-34 34,8 C33,-10 18,-22 4,-33 C-12,-20 -31,-10 -34,8Z', '#a34a1e') + cz('M-26,-24Q-18,-38 -4,-40', '#d9794a', 4) + ci(-33, 16, 3.5, '#ffd93b', 2) + ci(33, 16, 3.5, '#ffd93b', 2)],
-  atakan: ['', pa('M-33,-3 C-41,-34 -24,-49 -2,-46 C22,-54 42,-32 33,-3 C31,-14 27,-22 19,-26 C4,-21 -14,-21 -24,-24 C-29,-18 -31,-11 -33,-3Z', '#2b1a14') + cz('M-18,-38Q-4,-44 12,-41', '#5d4030', 4)],
+  merve: [pa('M-34,-18 C-40,-56 40,-56 34,-18 C44,6 40,40 47,68 C38,76 28,74 24,66 L27,26 L-27,26 L-24,66 C-28,74 -38,76 -47,68 C-40,40 -44,6 -34,-18Z', '#3f261a') + cz('M-40,30Q-42,52 -44,68M40,30Q42,52 44,68', '#6b4430', 3),
+    pa('M-34,14 C-44,-32 -22,-50 0,-48 C22,-50 44,-32 34,14 C32,-4 26,-22 1,-38 C-26,-22 -32,-4 -34,14Z', '#5a3822') + cz('M-24,-26Q-16,-38 -4,-42M24,-26Q16,-38 6,-42', '#8a5c3c', 3.4) + cz('M0,-47V-38', '#c9a58c', 2)],
+  atakan: ['', pa('M-32,-6 C-38,-34 -26,-44 -10,-45 C4,-58 34,-52 36,-32 C38,-22 35,-12 32,-6 C30,-16 27,-23 20,-27 C8,-23 -8,-25 -17,-32 C-22,-25 -28,-20 -32,-6Z', '#24170f') + cz('M-12,-40Q6,-50 26,-40', '#5d4030', 4)],
   oya: [ci(0, -50, 17, '#cfcbd9') + cz('M-9,-53Q0,-62 9,-53', '#fff', 3), pa('M-34,4 C-43,-34 -20,-48 0,-46 C20,-48 43,-34 34,4 C33,-12 20,-24 0,-25 C-20,-24 -33,-12 -34,4Z', '#cfcbd9') + cz('M-24,-24Q-14,-37 0,-38', '#fff', 4)],
   dede: ['', pa('M-31,-16 C-46,-22 -48,8 -34,12 C-29,8 -30,-4 -31,-16Z', '#fff') + pa('M31,-16 C46,-22 48,8 34,12 C29,8 30,-4 31,-16Z', '#fff') + cz('M-12,-31Q0,-36 10,-32', '#fff', 4, 'opacity=".7"')],
 };
@@ -208,10 +208,10 @@ function kisi(n, o = {}) {
   function ayak(q) { return pa(`M${q - 9},0 Q${q - 10},-11 ${q},-11 Q${q + 12},-10 ${q + 12},0Z`, suit ? '#ff9d2e' : c.ayak); }
   const cl = uid(), gov = `M${-W + 1},${sh + 4}Q0,${sh - 6} ${W - 1},${sh + 4}L${W},${hip}Q0,${hip + 6} ${-W},${hip}Z`;
   const sus = suit ? rc(-11, sh + 20, 22, 15, c.renk, 3, 2.4) + ci(-5, sh + 27.5, 2.4, '#ffe14a', 0) + ci(4, sh + 27.5, 2.4, '#7dffb0', 0)
-    : { omer: `<g fill="none" stroke="#ffe14a" stroke-width="2.6"><ellipse cx="0" cy="${sh + 23}" rx="12" ry="4.6" transform="rotate(30 0 ${sh + 23})"/><ellipse cx="0" cy="${sh + 23}" rx="12" ry="4.6" transform="rotate(-30 0 ${sh + 23})"/></g>` + ci(0, sh + 23, 3, '#ffe14a', 0),
+    : { omer: pa(`M-9,${sh}L0,${sh + 15}L9,${sh}Z`, '#c8303a', 2.4) + cz(`M0,${sh + 15}V${hip}`, INK, 2.4) + cz(`M-6,${sh + 9}v13M6,${sh + 9}v13`, '#fff', 2) + pa(`M-13,${hip - 13}L13,${hip - 13}L16,${hip - 3}L-16,${hip - 3}Z`, '#34507a', 2.4),
       azra: pa(`M-10,${hip - 16}L10,${hip - 16}L13,${hip - 3}L-13,${hip - 3}Z`, '#7440c4', 2.4) + cz(`M-5,${sh + 4}v13M5,${sh + 4}v13`, '#fff', 2.4),
-      merve: cz(`M-9,${sh + 1}Q0,${sh + 17} 9,${sh + 1}`, '#ffe14a', 3) + ci(0, sh + 11, 3.4, '#fff', 2),
-      atakan: cz(`M0,${sh + 6}V${hip}`, INK, 2.4) + pa(`M-12,${sh}L0,${sh + 12}L12,${sh}L7,${sh - 5}L-7,${sh - 5}Z`, '#fff', 2.4) + [18, 32, 46].map(q => ci(4, sh + q, 1.8, '#fff', 0)).join(''),
+      merve: pa(`M-10,${sh}L10,${sh}L12,${hip}L-12,${hip}Z`, '#fff', 2.4) + cz([10, 18, 26, 34, 42].map(q => `M-10,${sh + q}h20`).join(''), '#c8303a', 2.6) + pa(`M-10,${sh - 2}L-19,${sh + 5}L-10,${sh + 18}ZM10,${sh - 2}L19,${sh + 5}L10,${sh + 18}Z`, '#e8ebf4', 2.4),
+      atakan: cz(`M-9,${sh + 1}Q0,${sh + 9} 9,${sh + 1}`, '#14141c', 3.4) + cz(`M${-W + 3},${hip - 7}H${W - 3}`, '#14141c', 3),
       dede: pa(`M${-W + 1},${sh + 4}L-8,${sh - 2}L0,${sh + 26}L8,${sh - 2}L${W - 1},${sh + 4}L${W},${hip}L${-W},${hip}Z`, '#8a5a2c', 2.6) + pa(`M0,${sh + 4}L-10,${sh - 2}L-10,${sh + 10}ZM0,${sh + 4}L10,${sh - 2}L10,${sh + 10}Z`, '#d92f3a', 2.4) + cz(`M0,${sh + 28}V${hip}`, INK, 2.4),
       oya: pa(`M${-W - 3},${sh + 4}Q0,${sh - 12} ${W + 3},${sh + 4}L${W + 1},${sh + 20}Q8,${sh + 22} 0,${sh + 34}Q-8,${sh + 22} ${-W - 1},${sh + 20}Z`, '#ff9fc6', 2.6) + [-14, 0, 14].map(q => ci(q, sh + 12, 2.2, '#fff', 0)).join('') }[n];
   const hy = sh - 28 * c.H;
